@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60" role="img" aria-label="BoSoNa">
+  <g fill="none" stroke="#1B4D3E" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M10 8V52M10 8H26Q38 8 38 19Q38 29 26 29H10M26 29Q40 29 40 40.5Q40 52 26 52H10"/>
+    <path d="M84 52V8L110 52V8"/>
+  </g>
+  <path d="M76 24C52 18 48 36 62 39S74 52 48 54" fill="none" stroke="#6B4423" stroke-width="9" stroke-linecap="round"/>
+  <path d="M76 24C52 18 48 36 62 39S74 52 48 54" fill="none" stroke="#D4A574" stroke-width="1.6" stroke-dasharray="3 3.5" stroke-linecap="round"/>
+  <path d="M62 1a6.5 6.5 0 0 1 6.5 6.5C68.5 13 62 19 62 19s-6.5-6-6.5-11.5A6.5 6.5 0 0 1 62 1z" fill="#D4A574"/>
+  <circle cx="62" cy="7.5" r="2.4" fill="#1B4D3E"/>
+</svg>
