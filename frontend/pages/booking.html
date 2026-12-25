@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Your Seat | BoSoNa</title>
+  <meta name="description" content="Select your bus seats and enter passenger information to book your trip.">
+  <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/config.js"></script>
+</head>
+<body data-page="booking">
+  <div id="siteHeader"></div>
+  <main>
+    <section class="page-hero"><div class="container"><span class="kicker">Complete your trip</span><h1>Book Your Seat</h1><p>Select seats, enter passenger details, and confirm your booking.</p></div></section>
+    <section class="section">
+      <div class="container narrow">
+        <p class="form-error" id="bookingError" role="alert"></p>
+        <div id="bookingContent" aria-live="polite"><p class="card page-panel">Loading trip details…</p></div>
+      </div>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script type="module" src="../js/booking.js"></script>
+</body>
+</html>
