@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact BoSoNa</title>
+  <meta name="description" content="Contact the BoSoNa bus booking team in Phnom Penh, Cambodia.">
+  <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/config.js"></script>
+</head>
+<body data-page="contact">
+  <div id="siteHeader"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">We're here to help</span>
+        <h1>Contact Us</h1>
+        <p>Questions about your trip? Send us a message.</p>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="card contact-info reveal">
+            <h2>Get in touch</h2>
+            <ul>
+              <li><strong>Email</strong><span>hello@bosona.test</span></li>
+              <li><strong>Phone</strong><span>+855 12 345 678</span></li>
+              <li><strong>Location</strong><span>Phnom Penh, Cambodia</span></li>
+            </ul>
+            <div class="social" aria-label="Social media">
+              <a href="#" aria-label="Facebook" title="Facebook (link to be added)"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
+              <a href="#" aria-label="Telegram" title="Telegram (link to be added)"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg></a>
+              <a href="#" aria-label="Instagram" title="Instagram (link to be added)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17" cy="7" r=".8"/></svg></a>
+            </div>
+          </div>
+          <form class="card contact-form reveal" id="contactForm">
+            <h2>Send us a message</h2>
+            <label for="cName">Your name</label><input id="cName" required maxlength="100">
+            <label for="cEmail">Email</label><input id="cEmail" type="email" required maxlength="120">
+            <label for="cMsg">Message</label><textarea id="cMsg" rows="4" required maxlength="2000"></textarea>
+            <button class="btn btn-primary" type="submit">Send Message</button>
+            <p class="form-note" id="contactNote" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script type="module" src="../js/contact.js"></script>
+</body>
+</html>
