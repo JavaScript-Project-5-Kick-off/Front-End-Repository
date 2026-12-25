@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bus Routes | BoSoNa</title>
+  <meta name="description" content="Browse available bus routes, schedules, prices and seat availability across Cambodia.">
+  <link rel="icon" href="../img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/config.js"></script>
+</head>
+<body data-page="routes">
+  <div id="siteHeader"></div>
+  <main>
+    <section class="page-hero"><div class="container"><span class="kicker">Schedules &amp; prices</span><h1>Available Bus Routes</h1><p>Choose a route and schedule to continue to seat selection.</p></div></section>
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><p id="routesStatus" class="status-line" aria-live="polite"></p></div>
+        <form class="route-search card" id="routeSearch">
+          <div class="field"><label for="routeFrom">From</label><select id="routeFrom"></select></div>
+          <div class="field"><label for="routeTo">To</label><select id="routeTo"></select></div>
+          <div class="field"><label for="routeDate">Travel Date</label><input id="routeDate" type="date"></div>
+          <div class="field"><label for="routePax">Passengers</label><select id="routePax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <button class="btn btn-primary" type="submit">Search Routes</button>
+        </form>
+        <p class="form-error route-error" id="routeSearchError" role="alert"></p>
+        <div class="route-filter" id="routeFilter" role="group" aria-label="Filter routes by origin"></div>
+        <div class="grid route-grid" id="routeGrid" aria-live="polite"></div>
+        <p class="empty" id="routeEmpty" hidden>No buses match your search. Try another date or route.</p>
+        <button class="btn btn-secondary load-more" id="loadMore" type="button" hidden>Show more schedules</button>
+      </div>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script type="module" src="../js/routes.js"></script>
+</body>
+</html>

@@ -29,8 +29,8 @@ ul{list-style:none}
 .nav{position:sticky;top:0;z-index:50;background:var(--green);box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo-badge{background:var(--cream);border-radius:12px;padding:4px 8px;display:grid;place-items:center;color:var(--green)}
-.logo{width:50px;height:25px;display:block}
+.logo-badge{width:52px;height:52px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;flex:none}
+.logo{width:46px;height:46px;display:block;object-fit:contain}
 .brand-name{font:700 22px 'Poppins',sans-serif;color:#fff;letter-spacing:.3px}
 .nav-links{display:flex;align-items:center;gap:6px}
 .nav-links a:not(.btn){color:#fff;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px;opacity:.92}
@@ -199,7 +199,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);b
 .footer h4{color:var(--gold);font-size:16px;margin-bottom:14px}
 .footer li{margin-bottom:8px;font-size:15px}
 .footer li a:hover{color:var(--gold)}
-.footer .logo-badge{margin-bottom:0}
 .muted{color:rgba(255,255,255,.78);font-size:15px;margin:12px 0}
 .tiny{font-size:12px;color:rgba(255,255,255,.6)}
 .copy{border-top:1px solid rgba(255,255,255,.15);padding:18px 0;font-size:14px;color:rgba(255,255,255,.75);text-align:center}
