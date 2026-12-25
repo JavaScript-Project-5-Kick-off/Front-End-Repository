@@ -1,23 +1,12 @@
 import { $, DESTS, el, ensureSession, pageHref } from './shared.js';
 
-const logo = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="0 0 120 60">
-    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
-      <path d="M10 8V52M10 8H26Q38 8 38 19Q38 29 26 29H10M26 29Q40 29 40 40.5Q40 52 26 52H10"/>
-      <path d="M84 52V8L110 52V8"/>
-    </g>
-    <path d="M76 24C52 18 48 36 62 39S74 52 48 54" fill="none" stroke="#6B4423" stroke-width="9" stroke-linecap="round"/>
-    <path d="M76 24C52 18 48 36 62 39S74 52 48 54" fill="none" stroke="#D4A574" stroke-width="1.6" stroke-dasharray="3 3.5" stroke-linecap="round"/>
-    <path d="M62 1a6.5 6.5 0 0 1 6.5 6.5C68.5 13 62 19 62 19s-6.5-6-6.5-11.5A6.5 6.5 0 0 1 62 1z" fill="#D4A574"/>
-    <circle cx="62" cy="7.5" r="2.4" fill="currentColor"/>
-  </symbol>
-</svg>`;
+const logoUrl = new URL('../img/logo.png', import.meta.url).href;
 
-const header = `${logo}
+const header = `
 <header class="nav" id="top">
   <div class="container nav-inner">
     <a href="${pageHref('index.html')}" class="brand" aria-label="BoSoNa home">
-      <span class="logo-badge"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></span>
+      <span class="logo-badge"><img class="logo" src="${logoUrl}" alt=""></span>
       <span class="brand-name">BoSoNa</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -36,7 +25,7 @@ const header = `${logo}
 const footer = `<footer class="footer">
   <div class="container footer-grid">
     <div>
-      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></span><span class="brand-name">BoSoNa</span></a>
+      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${logoUrl}" alt=""></span><span class="brand-name">BoSoNa</span></a>
       <p class="muted">Travel Made Simple. Bus ticket booking for journeys across Cambodia.</p>
       <div class="social social-light" aria-label="Social media">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
