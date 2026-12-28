@@ -21,7 +21,6 @@ date.value = params.get('date') || ymd(tomorrow);
 const lastDate = new Date(today);
 lastDate.setDate(lastDate.getDate() + 13);
 date.max = ymd(lastDate);
-if (['1', '2', '3', '4', '5', '6'].includes(params.get('pax'))) $('#pax').value = params.get('pax');
 
 $('#swap').addEventListener('click', () => {
   const current = from.value;
@@ -41,7 +40,7 @@ $('#searchForm').addEventListener('submit', event => {
     error.textContent = 'Please choose a travel date.';
     return;
   }
-  const query = new URLSearchParams({ from: from.value, to: to.value, date: date.value, pax: $('#pax').value });
+  const query = new URLSearchParams({ from: from.value, to: to.value, date: date.value });
   location.href = pageHref('routes.html') + '?' + query;
 });
 

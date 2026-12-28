@@ -133,15 +133,13 @@ export async function loadTrips(filters = {}) {
     if (filters.from) query.set('from', filters.from);
     if (filters.to) query.set('to', filters.to);
     if (filters.date) query.set('date', filters.date);
-    if (filters.pax) query.set('passengers', filters.pax);
     return api('/api/trips?' + query);
   }
   return sampleTrips()
     .filter(trip => (!filters.from || trip.from === filters.from) &&
       (!filters.to || trip.to === filters.to) &&
       (!filters.date || trip.departAt.startsWith(filters.date)))
-    .map(trip => ({ ...trip, availableSeats: trip.totalSeats - sampleTaken(trip).size }))
-    .filter(trip => !filters.pax || trip.availableSeats >= Number(filters.pax));
+    .map(trip => ({ ...trip, availableSeats: trip.totalSeats - sampleTaken(trip).size }));
 }
 
 export function sampleBook(trip, passenger) {
