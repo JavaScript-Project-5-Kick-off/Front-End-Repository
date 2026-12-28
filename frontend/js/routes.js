@@ -17,7 +17,6 @@ CITIES.forEach(city => {
 if (CITIES.includes(params.get('from'))) fromSelect.value = params.get('from');
 if (CITIES.includes(params.get('to'))) toSelect.value = params.get('to');
 if (params.get('date')) $('#routeDate').value = params.get('date');
-if (['1', '2', '3', '4', '5', '6'].includes(params.get('pax'))) $('#routePax').value = params.get('pax');
 
 let trips = [];
 let originFilter = '';
@@ -36,8 +35,7 @@ function bookingUrl(trip) {
     trip: trip.id,
     from: trip.from,
     to: trip.to,
-    date: trip.departAt.slice(0, 10),
-    pax: $('#routePax').value
+    date: trip.departAt.slice(0, 10)
   });
   return 'booking.html?' + query;
 }
@@ -128,8 +126,7 @@ $('#routeSearch').addEventListener('submit', async event => {
   await searchRoutes({
     from: fromSelect.value,
     to: toSelect.value,
-    date: $('#routeDate').value,
-    pax: $('#routePax').value
+    date: $('#routeDate').value
   }, { updateUrl: true });
 });
 
@@ -143,6 +140,5 @@ renderStatus();
 await searchRoutes({
   from: fromSelect.value,
   to: toSelect.value,
-  date: $('#routeDate').value,
-  pax: $('#routePax').value
+  date: $('#routeDate').value
 });
