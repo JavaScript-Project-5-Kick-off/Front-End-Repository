@@ -25,11 +25,7 @@ const header = `
 const footer = `<footer class="footer">
   <div class="container footer-grid">
     <div>
-<<<<<<< HEAD
-      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${logoUrl}" alt="BoSoNa"></span><span class="brand-name">BoSoNa</span></a>
-=======
       <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${logoUrl}" alt=""></span><span class="brand-name">BoSoNa</span></a>
->>>>>>> 63569b0f81fa5e0bd7f62cbf82e5d9e109202215
       <p class="muted">Travel Made Simple. Bus ticket booking for journeys across Cambodia.</p>
       <div class="social social-light" aria-label="Social media">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>

@@ -29,15 +29,12 @@ ul{list-style:none}
 .nav{position:sticky;top:0;z-index:50;background:var(--green);box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:10px}
-<<<<<<< HEAD
 .logo-badge{width:52px;height:52px;padding:3px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;flex:none}
 .logo{width:76px;height:40px;display:block;object-fit:contain}
 .logo-badge{width:52px;height:52px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;flex:none}
 /* .logo{width:46px;height:46px;display:block;object-fit:contain} */
-=======
 .logo-badge{width:52px;height:52px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;flex:none}
 .logo{width:46px;height:46px;display:block;object-fit:contain}
->>>>>>> 63569b0f81fa5e0bd7f62cbf82e5d9e109202215
 .brand-name{font:700 22px 'Poppins',sans-serif;color:#fff;letter-spacing:.3px}
 .nav-links{display:flex;align-items:center;gap:6px}
 .nav-links a:not(.btn){color:#fff;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px;opacity:.92}
