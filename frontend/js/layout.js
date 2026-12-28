@@ -6,7 +6,11 @@ const header = `
 <header class="nav" id="top">
   <div class="container nav-inner">
     <a href="${pageHref('index.html')}" class="brand" aria-label="BoSoNa home">
+<<<<<<< HEAD
       <span class="logo-badge"><img class="logo" src="${logoUrl}" alt="BoSoNa"></span>
+=======
+      <span class="logo-badge"><img class="logo" src="${logoUrl}" alt=""></span>
+>>>>>>> 63569b0f81fa5e0bd7f62cbf82e5d9e109202215
       <span class="brand-name">BoSoNa</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>

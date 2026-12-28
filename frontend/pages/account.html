@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account | BoSoNa</title>
+  <meta name="description" content="Log in or create a BoSoNa account to manage your bus trips.">
+  <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/config.js"></script>
+</head>
+<body data-page="account">
+  <div id="siteHeader"></div>
+  <main>
+    <section class="page-hero"><div class="container"><span class="kicker">Your BoSoNa account</span><h1>Account</h1><p>Sign in or create an account.</p></div></section>
+    <section class="section">
+      <div class="container narrow">
+        <div id="accountMessage" role="status"></div>
+        <div class="card account-shell reveal" id="accountForms">
+          <div class="account-switch" role="tablist" aria-label="Account options">
+            <button type="button" id="loginTab" role="tab" aria-controls="loginForm" aria-selected="true">Login</button>
+            <button type="button" id="registerTab" role="tab" aria-controls="registerForm" aria-selected="false">Create Account</button>
+          </div>
+          <form class="account-form" id="loginForm" role="tabpanel" aria-labelledby="loginTab">
+            <h2>Login</h2>
+            <label for="loginEmail">Email</label><input id="loginEmail" type="email" required autocomplete="email">
+            <label for="loginPassword">Password</label><input id="loginPassword" type="password" required autocomplete="current-password">
+            <p class="err" id="loginError" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Login</button>
+          </form>
+          <form class="account-form" id="registerForm" role="tabpanel" aria-labelledby="registerTab" hidden>
+            <h2>Create Account</h2>
+            <label for="registerName">Full name</label><input id="registerName" required maxlength="100" autocomplete="name">
+            <label for="registerEmail">Email</label><input id="registerEmail" type="email" required maxlength="120" autocomplete="email">
+            <label for="registerPassword">Password</label><input id="registerPassword" type="password" required autocomplete="new-password">
+            <p class="err" id="registerError" role="alert"></p>
+            <button class="btn btn-secondary" type="submit">Create Account</button>
+          </form>
+        </div>
+        <div id="customerAccount" hidden></div>
+      </div>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script type="module" src="../js/account.js"></script>
+</body>
+</html>
