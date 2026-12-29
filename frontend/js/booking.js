@@ -1,4 +1,4 @@
-import { $, api, detectLive, el, fmtDate, fmtTime, loadTrips, money, sampleBook, sampleTaken, state } from './shared.js';
+import { $, api, assetHref, detectLive, el, fmtDate, fmtTime, loadTrips, money, sampleBook, sampleTaken, state } from './shared.js';
 import { mountLayout, syncAccountNavigation } from './layout.js';
 import { createVisualTicket } from './tickets.js';
 
@@ -48,11 +48,7 @@ function renderSeats() {
       'aria-label': `Seat ${seat}${taken.has(seat) ? ' (taken)' : ''}`,
       onclick: () => {
         if (chosen.has(seat)) chosen.delete(seat);
-        else if (chosen.size === 0) chosen.add(seat);
-        else {
-          hint.textContent = 'You can choose one seat at a time.';
-          return;
-        }
+        else chosen.add(seat);
         hint.textContent = '';
         update();
       }
@@ -63,7 +59,7 @@ function renderSeats() {
   content.replaceChildren(
     tripHeader(),
     el('section', { class: 'card page-panel' },
-      el('h2', {}, 'Choose your seat'),
+      el('h2', {}, 'Choose your seats'),
       el('div', { class: 'legend' },
         el('span', {}, el('i', { style: 'background:#dcefe5' }), 'Free'),
         el('span', {}, el('i', { style: 'background:var(--green)' }), 'Yours'),
@@ -75,84 +71,45 @@ function renderSeats() {
   update();
 }
 
-function renderPassengerForm(seats, passenger = {}) {
-  const name = el('input', { id: 'passengerName', required: true, maxlength: 100, autocomplete: 'name', value: passenger.name || '' });
-  const phone = el('input', { id: 'passengerPhone', type: 'tel', required: true, maxlength: 20, autocomplete: 'tel', placeholder: '012 345 678', value: passenger.phone || '' });
-  const email = el('input', { id: 'passengerEmail', type: 'email', maxlength: 120, autocomplete: 'email', value: passenger.email || '' });
-  const submit = el('button', { class: 'btn btn-primary', type: 'submit' }, 'Continue to payment');
+function renderPassengerForm(seats) {
+  const name = el('input', { id: 'passengerName', required: true, maxlength: 100, autocomplete: 'name' });
+  const phone = el('input', { id: 'passengerPhone', type: 'tel', required: true, maxlength: 20, autocomplete: 'tel', placeholder: '012 345 678' });
+  const email = el('input', { id: 'passengerEmail', type: 'email', maxlength: 120, autocomplete: 'email' });
+  const error = el('p', { class: 'err', role: 'alert' });
+  const submit = el('button', { class: 'btn btn-primary', type: 'submit' }, 'Confirm Booking');
   const form = el('form', { class: 'form-grid passenger-form' },
     el('h2', {}, 'Passenger information'),
     el('p', {}, `Seat${seats.length > 1 ? 's' : ''} ${seats.join(', ')} · ${money(trip.price * seats.length)}`),
     el('label', { for: 'passengerName' }, 'Full name'), name,
     el('label', { for: 'passengerPhone' }, 'Phone number'), phone,
     el('label', { for: 'passengerEmail' }, 'Email (optional)'), email,
+    error,
     el('div', { class: 'actions' },
       el('button', { class: 'btn btn-secondary', type: 'button', onclick: renderSeats }, 'Back to seats'),
       submit));
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    renderPayment({
+    error.textContent = '';
+    submit.disabled = true;
+    const passenger = {
       tripId: trip.id,
       seats,
       name: name.value.trim(),
       phone: phone.value.trim(),
       email: email.value.trim()
-    });
-  });
-  content.replaceChildren(tripHeader(), el('section', { class: 'card page-panel' }, form));
-  name.focus();
-}
-
-function renderPayment(passenger) {
-  const methods = ['ABA', 'ACLEDA', 'Wing', 'Cash at the bus station'];
-  let selectedMethod = 'ACLEDA';
-  const methodButtons = [];
-  const instructions = el('p', { class: 'payment-instructions', 'aria-live': 'polite' });
-  const qrPanel = el('div', { class: 'payment-qr', role: 'img', 'aria-label': 'Decorative demo QR code; it cannot process payment' }, createDemoQr());
-  const demoNote = el('p', { class: 'payment-demo-note' });
-  const error = el('p', { class: 'err', role: 'alert' });
-  const payButton = el('button', { class: 'btn btn-primary', type: 'button' }, 'Simulate payment and show ticket');
-
-  function updateMethod() {
-    methodButtons.forEach(button => {
-      const selected = button.dataset.method === selectedMethod;
-      button.classList.toggle('selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    const cash = selectedMethod === 'Cash at the bus station';
-    instructions.textContent = cash
-      ? 'Cash at the bus station is a demo option only. No cash is collected or payment confirmed.'
-      : `${selectedMethod} is showing a demo QR only. It cannot process or confirm a payment.`;
-    qrPanel.hidden = cash;
-    demoNote.textContent = cash
-      ? 'This is a payment demo only. No cash is collected or payment confirmed.'
-      : 'Demo QR only — it is decorative, cannot be scanned to pay, and is not a bank payment code.';
-  }
-
-  methods.forEach(method => methodButtons.push(el('button', {
-    class: 'payment-method',
-    type: 'button',
-    'data-method': method,
-    'aria-pressed': 'false',
-    onclick: () => {
-      selectedMethod = method;
-      updateMethod();
-    }
-  }, method)));
-
-  payButton.addEventListener('click', async () => {
-    error.textContent = '';
-    payButton.disabled = true;
+    };
     try {
-      const result = sampleBook(trip, passenger);
-      renderConfirmation(result, passenger, selectedMethod);
+      const result = state.live
+        ? await api('/api/bookings', { method: 'POST', body: JSON.stringify(passenger) })
+        : sampleBook(trip, passenger);
+      renderPayment(result, passenger);
     } catch (exception) {
       error.textContent = exception.message;
-      payButton.disabled = false;
+      submit.disabled = false;
       if (exception.status === 409) {
         setTimeout(async () => {
           try {
-            taken = await loadTakenSeats();
+            taken = state.live ? new Set((await api(`/api/trips/${trip.id}/seats`)).taken) : sampleTaken(trip);
             renderSeats();
           } catch (refreshError) {
             showError(refreshError.message);
@@ -161,62 +118,67 @@ function renderPayment(passenger) {
       }
     }
   });
+  content.replaceChildren(tripHeader(), el('section', { class: 'card page-panel' }, form));
+  name.focus();
+}
 
-  updateMethod();
+function renderPayment(result, passenger) {
+  const methods = ['ABA', 'ACLEDA', 'Wing', 'Cash at the bus station'];
+  const info = el('p', {
+    class: 'payment-info',
+    role: 'status'
+  }, 'Choose ABA, ACLEDA, or Wing to view a demo QR. It is not connected to a bank and cannot accept payment.');
+  const paymentDetails = el('div', { class: 'payment-details' });
+  const completeButton = el('button', {
+    class: 'btn btn-primary',
+    type: 'button',
+    disabled: true,
+    onclick: () => renderConfirmation(result, passenger)
+  }, 'Simulate payment and show ticket');
+  const buttons = methods.map(method => el('button', {
+    class: 'btn btn-secondary payment-method',
+    type: 'button',
+    'aria-pressed': 'false',
+    onclick: event => {
+      buttons.forEach(button => {
+        button.classList.remove('btn-primary');
+        button.classList.add('btn-secondary');
+        button.setAttribute('aria-pressed', 'false');
+      });
+      event.currentTarget.classList.remove('btn-secondary');
+      event.currentTarget.classList.add('btn-primary');
+      event.currentTarget.setAttribute('aria-pressed', 'true');
+      if (method === 'Cash at the bus station') {
+        info.textContent = 'Cash cannot be collected by this demo. You can simulate the payment to preview your ticket.';
+        paymentDetails.replaceChildren();
+      } else {
+        info.textContent = `${method} is showing a demo QR only. It cannot process or confirm a payment.`;
+        paymentDetails.replaceChildren(
+          el('img', {
+            class: 'demo-payment-qr',
+            src: assetHref('img/demo-payment-qr.svg'),
+            alt: 'Demo QR code. Scanning it displays a not-a-payment message.'
+          }),
+          el('p', {}, 'Demo QR only — scanning shows “BOSONA DEMO ONLY - NOT A PAYMENT.” It is not a bank payment code.')
+        );
+      }
+      completeButton.disabled = false;
+    }
+  }, method));
+
   content.replaceChildren(
     tripHeader(),
     el('section', { class: 'card page-panel payment-panel' },
       el('h2', {}, 'Complete payment to view your ticket'),
-      el('p', { class: 'payment-total' }, `Seat ${passenger.seats.join(', ')} · Total ${money(trip.price * passenger.seats.length)}`),
-      el('div', { class: 'payment-methods', role: 'group', 'aria-label': 'Choose a payment method' }, ...methodButtons),
-      instructions,
-      qrPanel,
-      demoNote,
-      error,
-      el('div', { class: 'actions payment-actions' },
-        el('button', { class: 'btn btn-secondary', type: 'button', onclick: () => renderPassengerForm(passenger.seats, passenger) }, 'Back'),
-        payButton))
+      el('p', {}, `Seat${result.seats.length > 1 ? 's' : ''} ${result.seats.join(', ')} · Total ${money(result.totalPrice)}`),
+      el('div', { class: 'payment-methods' }, ...buttons),
+      info,
+      paymentDetails,
+      el('div', { class: 'actions' }, completeButton))
   );
 }
 
-function createDemoQr() {
-  const namespace = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(namespace, 'svg');
-  svg.setAttribute('viewBox', '0 0 25 25');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('shape-rendering', 'crispEdges');
-
-  const addModule = (x, y) => {
-    const module = document.createElementNS(namespace, 'rect');
-    module.setAttribute('x', String(x));
-    module.setAttribute('y', String(y));
-    module.setAttribute('width', '1');
-    module.setAttribute('height', '1');
-    module.setAttribute('fill', '#111');
-    svg.append(module);
-  };
-
-  const finderZones = [[0, 0], [18, 0], [0, 18]];
-  for (let y = 0; y < 25; y++) {
-    for (let x = 0; x < 25; x++) {
-      const inFinderZone = finderZones.some(([left, top]) => x >= left && x < left + 7 && y >= top && y < top + 7);
-      if (!inFinderZone && (x * 17 + y * 31 + x * y * 7) % 11 < 5) addModule(x, y);
-    }
-  }
-
-  finderZones.forEach(([left, top]) => {
-    for (let y = 0; y < 7; y++) {
-      for (let x = 0; x < 7; x++) {
-        if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) {
-          addModule(left + x, top + y);
-        }
-      }
-    }
-  });
-  return svg;
-}
-
-function renderConfirmation(result, passenger, paymentMethod) {
+function renderConfirmation(result, passenger) {
   const booking = {
     code: result.code,
     status: 'confirmed',
@@ -232,19 +194,13 @@ function renderConfirmation(result, passenger, paymentMethod) {
   content.replaceChildren(
     el('section', { class: 'card page-panel done' },
       el('div', { class: 'check' }, '✓'),
-      el('h2', {}, 'Demo ticket ready'),
+      el('h2', {}, 'Demo payment complete'),
       el('p', { class: 'sub' }, 'Your visual e-ticket is ready below. No download is required.'),
-      el('p', { class: 'payment-demo-note' }, `Demo payment through ${paymentMethod} was simulated. No real payment or reservation was processed.`),
       createVisualTicket(booking),
-      el('p', { class: 'sub' }, el('span', { class: 'pill pill-sample' }, 'Demo only'), ' This ticket is stored only in your browser and is not a valid reservation.'),
+      state.live ? '' : el('p', { class: 'sub' }, el('span', { class: 'pill pill-sample' }, 'Sample data'), ' Demo booking stored only in your browser.'),
       el('div', { class: 'actions', style: 'justify-content:center' },
         el('a', { class: 'btn btn-secondary', href: 'routes.html' }, 'Browse more routes')))
   );
-}
-
-async function loadTakenSeats() {
-  const seats = state.live ? (await api(`/api/trips/${trip.id}/seats`)).taken : [];
-  return new Set([...seats, ...sampleTaken(trip)]);
 }
 
 async function init() {
@@ -265,7 +221,7 @@ async function init() {
       showError('This trip is no longer available. Please search for another schedule.');
       return;
     }
-    taken = await loadTakenSeats();
+    taken = state.live ? new Set((await api(`/api/trips/${trip.id}/seats`)).taken) : sampleTaken(trip);
     renderSeats();
   } catch (error) {
     showError(error.message);

@@ -1,5 +1,5 @@
-import { $, CITIES, DESTS, el, pageHref, ymd } from './shared.js';
-import { mountLayout } from './layout.js';
+import { $, CITIES, DESTS, assetHref, el, pageHref, ymd } from './shared.js';
+import { cityNamesKm, destinationNamesKm, destinationTextsKm, getLanguage, mountLayout } from './layout.js';
 
 mountLayout();
 const from = $('#from');
@@ -21,7 +21,6 @@ date.value = params.get('date') || ymd(tomorrow);
 const lastDate = new Date(today);
 lastDate.setDate(lastDate.getDate() + 13);
 date.max = ymd(lastDate);
-
 $('#swap').addEventListener('click', () => {
   const current = from.value;
   from.value = to.value;
@@ -41,7 +40,7 @@ $('#searchForm').addEventListener('submit', event => {
     return;
   }
   const query = new URLSearchParams({ from: from.value, to: to.value, date: date.value });
-  location.href = pageHref('routes.html') + '?' + query;
+  location.href = pageHref('routes.html?' + query);
 });
 
 const destinationGrid = $('#destGrid');
@@ -59,48 +58,64 @@ function saveFavorites(favorites) {
   localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
 }
 
-DESTS.forEach(destination => {
-  const favorites = getFavorites();
-  const imageUrl = new URL(`../img/destinations/${destination.img}`, import.meta.url).href;
-  const favoriteButton = el('button', {
-    class: `btn btn-secondary favorite-btn${favorites.has(destination.name) ? ' favorite-active' : ''}`,
-    type: 'button',
-    'aria-pressed': String(favorites.has(destination.name)),
-    onclick: () => {
-      const saved = getFavorites();
-      if (saved.has(destination.name)) {
-        saved.delete(destination.name);
-      } else {
-        saved.add(destination.name);
+function renderDestinations() {
+  destinationGrid.textContent = '';
+  const km = getLanguage() === 'km';
+  DESTS.forEach(destination => {
+    const favorites = getFavorites();
+    const favoriteButton = el('button', {
+      class: `btn btn-secondary favorite-btn${favorites.has(destination.name) ? ' favorite-active' : ''}`,
+      type: 'button',
+      'aria-pressed': String(favorites.has(destination.name)),
+      onclick: () => {
+        const saved = getFavorites();
+        if (saved.has(destination.name)) saved.delete(destination.name);
+        else saved.add(destination.name);
+        saveFavorites(saved);
+        const active = saved.has(destination.name);
+        favoriteButton.classList.toggle('favorite-active', active);
+        favoriteButton.setAttribute('aria-pressed', String(active));
+        favoriteButton.replaceChildren(
+          el('span', { class: 'favorite-icon', 'aria-hidden': 'true' }, active ? '♥' : '♡'),
+          el('span', {}, km ? (active ? 'បានចូលចិត្ត' : 'ចូលចិត្ត') : (active ? 'Favorited' : 'Favorite'))
+        );
       }
-      saveFavorites(saved);
-      const active = saved.has(destination.name);
-      favoriteButton.classList.toggle('favorite-active', active);
-      favoriteButton.setAttribute('aria-pressed', String(active));
-      favoriteButton.replaceChildren(
-        el('span', { class: 'favorite-icon', 'aria-hidden': 'true' }, active ? '♥' : '♡'),
-        el('span', {}, active ? 'Favorited' : 'Favorite')
-      );
-    }
-  });
-  favoriteButton.append(
-    el('span', { class: 'favorite-icon', 'aria-hidden': 'true' }, favorites.has(destination.name) ? '♥' : '♡'),
-    el('span', {}, favorites.has(destination.name) ? 'Favorited' : 'Favorite')
-  );
+    });
+    favoriteButton.append(
+      el('span', { class: 'favorite-icon', 'aria-hidden': 'true' }, favorites.has(destination.name) ? '♥' : '♡'),
+      el('span', {}, km ? (favorites.has(destination.name) ? 'បានចូលចិត្ត' : 'ចូលចិត្ត') : (favorites.has(destination.name) ? 'Favorited' : 'Favorite'))
+    );
 
-  destinationGrid.append(
-  el('article', { class: 'card dest reveal in' },
-    el('div', {
-      class: 'dest-img',
-      style: `--img:url("${imageUrl}");--c1:${destination.c1};--c2:${destination.c2}`,
-      role: 'img',
-      'aria-label': destination.name
-    }, el('span', {}, 'Cambodia')),
-    el('div', { class: 'dest-body' },
-      el('h3', {}, destination.name),
-      el('p', {}, destination.text),
-      favoriteButton)
-  )
-  );
-});
+    const name = km ? destinationNamesKm[destination.name] : destination.name;
+    const text = km ? destinationTextsKm[destination.name] : destination.text;
+    destinationGrid.append(
+      el('article', { class: 'card dest reveal in' },
+        el('div', {
+          class: 'dest-img',
+          style: `--img:url(${assetHref('img/destinations/' + destination.img)});--c1:${destination.c1};--c2:${destination.c2}`,
+          role: 'img',
+          'aria-label': name
+        }, el('span', {}, km ? 'កម្ពុជា' : 'Cambodia')),
+        el('div', { class: 'dest-body' },
+          el('h3', {}, name),
+          el('p', {}, text),
+          favoriteButton)
+      )
+    );
+  });
+}
+
+function applyHomeLanguage() {
+  const km = getLanguage() === 'km';
+  from.querySelectorAll('option').forEach(option => {
+    option.textContent = km ? cityNamesKm[option.value] : option.value;
+  });
+  to.querySelectorAll('option').forEach(option => {
+    option.textContent = km ? cityNamesKm[option.value] : option.value;
+  });
+  renderDestinations();
+}
+
+document.addEventListener('languagechange', applyHomeLanguage);
+applyHomeLanguage();
 
