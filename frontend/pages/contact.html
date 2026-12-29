@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact BoSoNa</title>
   <meta name="description" content="Contact the BoSoNa bus booking team in Phnom Penh, Cambodia.">
-  <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../img/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
@@ -17,20 +17,20 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <span class="kicker">We're here to help</span>
-        <h1>Contact Us</h1>
-        <p>Questions about your trip? Send us a message.</p>
+        <span class="kicker" data-i18n="contactKicker">We're here to help</span>
+        <h1 data-i18n="contactTitle">Contact Us</h1>
+        <p data-i18n="contactSub">Questions about your trip? Send us a message.</p>
       </div>
     </section>
     <section class="section section-alt">
       <div class="container">
         <div class="contact-grid">
           <div class="card contact-info reveal">
-            <h2>Get in touch</h2>
+            <h2 data-i18n="getInTouch">Get in touch</h2>
             <ul>
-              <li><strong>Email</strong><span>hello@bosona.test</span></li>
-              <li><strong>Phone</strong><span>+855 12 345 678</span></li>
-              <li><strong>Location</strong><span>Phnom Penh, Cambodia</span></li>
+              <li><strong data-i18n="emailLabel">Email</strong><span>hello@bosona.test</span></li>
+              <li><strong data-i18n="phoneLabel">Phone</strong><span>+855 12 345 678</span></li>
+              <li><strong data-i18n="locationLabel">Location</strong><span>Phnom Penh, Cambodia</span></li>
             </ul>
             <div class="social" aria-label="Social media">
               <a href="#" aria-label="Facebook" title="Facebook (link to be added)"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
@@ -39,11 +39,11 @@
             </div>
           </div>
           <form class="card contact-form reveal" id="contactForm">
-            <h2>Send us a message</h2>
-            <label for="cName">Your name</label><input id="cName" required maxlength="100">
-            <label for="cEmail">Email</label><input id="cEmail" type="email" required maxlength="120">
-            <label for="cMsg">Message</label><textarea id="cMsg" rows="4" required maxlength="2000"></textarea>
-            <button class="btn btn-primary" type="submit">Send Message</button>
+            <h2 data-i18n="sendMessageTitle">Send us a message</h2>
+            <label for="cName" data-i18n="yourName">Your name</label><input id="cName" required maxlength="100">
+            <label for="cEmail" data-i18n="emailLabel">Email</label><input id="cEmail" type="email" required maxlength="120">
+            <label for="cMsg" data-i18n="messageLabel">Message</label><textarea id="cMsg" rows="4" required maxlength="2000"></textarea>
+            <button class="btn btn-primary" type="submit" data-i18n="sendMessage">Send Message</button>
             <p class="form-note" id="contactNote" role="status"></p>
           </form>
         </div>

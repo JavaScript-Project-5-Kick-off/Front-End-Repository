@@ -1,5 +1,5 @@
 import { $, CITIES, api, detectLive, duration, el, fmtDate, fmtTime, loadTrips, money, state, toDate } from './shared.js';
-import { mountLayout, syncAccountNavigation } from './layout.js';
+import { cityNamesKm, getLanguage, mountLayout, syncAccountNavigation, t } from './layout.js';
 
 mountLayout();
 syncAccountNavigation();
@@ -14,10 +14,33 @@ CITIES.forEach(city => {
   fromSelect.append(el('option', { value: city }, city));
   toSelect.append(el('option', { value: city }, city));
 });
+
+function applyRouteLanguage() {
+  const km = getLanguage() === 'km';
+  anyOrigin.textContent = km ? t('anyCity') : 'Any city';
+  anyDestination.textContent = km ? t('anyDestination') : 'Any destination';
+  fromSelect.querySelectorAll('option:not([value=""])').forEach(option => {
+    option.textContent = km ? (cityNamesKm[option.value] || option.value) : option.value;
+  });
+  toSelect.querySelectorAll('option:not([value=""])').forEach(option => {
+    option.textContent = km ? (cityNamesKm[option.value] || option.value) : option.value;
+  });
+  renderStatus();
+  renderFilters();
+  renderTrips();
+}
+
+function localizeCity(name) {
+  return getLanguage() === 'km' ? (cityNamesKm[name] || name) : name;
+}
+
+function localDate(value) {
+  if (getLanguage() !== 'km') return fmtDate(value);
+  return new Intl.DateTimeFormat('km-KH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(toDate(value));
+}
 if (CITIES.includes(params.get('from'))) fromSelect.value = params.get('from');
 if (CITIES.includes(params.get('to'))) toSelect.value = params.get('to');
 if (params.get('date')) $('#routeDate').value = params.get('date');
-
 let trips = [];
 let originFilter = '';
 let visibleCount = 9;
@@ -26,8 +49,14 @@ let currentFilters = {};
 function renderStatus() {
   const status = $('#routesStatus');
   status.textContent = '';
-  if (state.live) status.append(el('span', { class: 'pill pill-live' }, 'Live availability'), ' Seats and prices come from the BoSoNa booking system.');
-  else status.append(el('span', { class: 'pill pill-sample' }, 'Sample data'), ' The booking server is not connected, so these routes, prices and seats are examples only.');
+  if (state.live) status.append(
+    el('span', { class: 'pill pill-live' }, getLanguage() === 'km' ? t('liveAvailability') : 'Live availability'),
+    getLanguage() === 'km' ? ` ${t('liveStatus')}.` : ' Seats and prices come from the BoSoNa booking system.'
+  );
+  else status.append(
+    el('span', { class: 'pill pill-sample' }, getLanguage() === 'km' ? t('sampleStatus') : 'Sample data'),
+    getLanguage() === 'km' ? ` ${t('sampleStatusText')}.` : ' The booking server is not connected, so these routes, prices and seats are examples only.'
+  );
 }
 
 function bookingUrl(trip) {
@@ -43,30 +72,34 @@ function bookingUrl(trip) {
 function routeCard(trip) {
   const availableSeats = Number(trip.availableSeats || 0);
   const low = availableSeats <= 6;
+  const km = getLanguage() === 'km';
   return el('article', { class: 'card route reveal in' },
     el('div', { class: 'route-top' },
       el('div', { class: 'route-city' },
-        el('span', {}, trip.from),
+        el('span', {}, localizeCity(trip.from)),
         el('span', { class: 'route-arrow', 'aria-hidden': 'true' }, '→'),
-        el('span', {}, trip.to)),
-      el('span', { class: 'route-date' }, fmtDate(trip.departAt))),
+        el('span', {}, localizeCity(trip.to))),
+      el('span', { class: 'route-date' }, localDate(trip.departAt))),
     el('div', { class: 'timeline' },
-      el('div', {}, el('b', {}, fmtTime(trip.departAt)), el('small', {}, 'Departs')),
+      el('div', {}, el('b', {}, fmtTime(trip.departAt)), el('small', {}, km ? t('departs') : 'Departs')),
       el('div', { class: 'line' }, el('em', {}, duration(trip.departAt, trip.arriveAt))),
-      el('div', { style: 'text-align:right' }, el('b', {}, fmtTime(trip.arriveAt)), el('small', {}, 'Arrives'))),
+      el('div', { style: 'text-align:right' }, el('b', {}, fmtTime(trip.arriveAt)), el('small', {}, km ? t('arrives') : 'Arrives'))),
     el('div', { class: 'route-meta' },
       ...(trip.company ? [el('span', { class: 'route-company' }, trip.company)] : []),
       el('span', { class: 'route-type' }, trip.busType),
       el('span', { class: 'seats' + (low ? ' low' : '') },
-        `${availableSeats} seat${availableSeats === 1 ? '' : 's'} ${state.live ? 'available' : 'available (sample)'}`)),
+        km
+          ? `${availableSeats} ${availableSeats === 1 ? t('seat') : t('seats')} ${state.live ? t('available') : t('availableSample')}`
+          : `${availableSeats} seat${availableSeats === 1 ? '' : 's'} ${state.live ? 'available' : 'available (sample)'}`)),
     el('div', { class: 'route-foot' },
-      el('div', { class: 'price' }, money(trip.price), el('small', {}, ' / seat')),
-      el('a', { class: 'btn btn-primary' + (availableSeats < 1 ? ' disabled-link' : ''), href: availableSeats < 1 ? '#' : bookingUrl(trip), 'aria-disabled': availableSeats < 1 ? 'true' : 'false' }, availableSeats < 1 ? 'Sold out' : 'Book Now')));
+      el('div', { class: 'price' }, money(trip.price), el('small', {}, km ? t('perSeat') : ' / seat')),
+      el('a', { class: 'btn btn-primary' + (availableSeats < 1 ? ' disabled-link' : ''), href: availableSeats < 1 ? '#' : bookingUrl(trip), 'aria-disabled': availableSeats < 1 ? 'true' : 'false' }, availableSeats < 1 ? (km ? t('soldOut') : 'Sold out') : (km ? t('bookNow') : 'Book Now'))));
 }
 
 function renderFilters() {
   const box = $('#routeFilter');
   box.textContent = '';
+  const km = getLanguage() === 'km';
   ['All', ...CITIES].forEach(city => box.append(el('button', {
     class: 'chip' + ((originFilter || 'All') === city ? ' on' : ''),
     type: 'button',
@@ -76,7 +109,7 @@ function renderFilters() {
       renderFilters();
       renderTrips();
     }
-  }, city === 'All' ? 'All routes' : city)));
+  }, city === 'All' ? (km ? t('allRoutes') : 'All routes') : localizeCity(city))));
 }
 
 function renderTrips() {
@@ -100,9 +133,15 @@ async function searchRoutes(filters, { updateUrl = false } = {}) {
   $('#routeSearchError').textContent = '';
   try {
     trips = await loadTrips(filters);
-    $('#routeEmpty').textContent = filters.from && filters.to && filters.date
-      ? `No buses found for ${filters.from} → ${filters.to} on ${filters.date}. Try another date.`
-      : 'No buses match your search. Try another date or route.';
+    if (getLanguage() === 'km') {
+      $('#routeEmpty').textContent = filters.from && filters.to && filters.date
+        ? `រកមិនឃើញឡានពី ${localizeCity(filters.from)} → ${localizeCity(filters.to)} នៅថ្ងៃទី ${filters.date} ទេ។ សូមសាកល្បងកាលបរិច្ឆេទផ្សេង។`
+        : t('routeEmpty');
+    } else {
+      $('#routeEmpty').textContent = filters.from && filters.to && filters.date
+        ? `No buses found for ${filters.from} → ${filters.to} on ${filters.date}. Try another date.`
+        : 'No buses match your search. Try another date or route.';
+    }
     renderFilters();
     renderTrips();
     if (updateUrl) {
@@ -135,6 +174,8 @@ $('#loadMore').addEventListener('click', () => {
   renderTrips();
 });
 
+document.addEventListener('languagechange', applyRouteLanguage);
+
 await detectLive();
 renderStatus();
 await searchRoutes({
@@ -142,3 +183,4 @@ await searchRoutes({
   to: toSelect.value,
   date: $('#routeDate').value
 });
+applyRouteLanguage();

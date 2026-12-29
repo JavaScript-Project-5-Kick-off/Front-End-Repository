@@ -34,6 +34,7 @@ export const $ = (selector, root = document) => root.querySelector(selector);
 
 const appRoot = new URL('../', import.meta.url);
 export const pageHref = page => new URL(page === 'index.html' ? page : `pages/${page}`, appRoot).href;
+export const assetHref = asset => new URL(asset, appRoot).href;
 
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -49,7 +50,7 @@ export function el(tag, attrs = {}, ...children) {
 const pad = number => String(number).padStart(2, '0');
 export const ymd = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 export const toDate = value => new Date(value.replace(' ', 'T'));
-export const fmtTime = value => toDate(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+export const fmtTime = value => toDate(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 export const fmtDate = value => toDate(value).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 export const money = value => '$' + Number(value).toFixed(2).replace(/\.00$/, '');
 export const duration = (start, end) => {

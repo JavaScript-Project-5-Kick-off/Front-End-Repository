@@ -24,9 +24,10 @@ window.BOSONA_CONFIG = { API_BASE: 'http://localhost:3000' };
 - Search trips by origin, destination, date, and passenger count.
 - Browse routes and schedules on the dedicated routes page, view seat availability, and select seats.
 - Book seats, see the visual e-ticket and booking code, and look up a ticket.
-- Register and log in as a customer; logged-in customers can view My Trips.
-- Company dashboard for adding buses and schedules and viewing company bookings.
+- Register and log in as a customer; the customer dashboard summarizes upcoming and completed trips, filters searchable booking history by status, shows ticket details, and supports eligible cancellations.
+- Company dashboard with fleet and schedule management, plus searchable booking history filtered by upcoming, past, and cancelled trips.
 - Responsive admin workspace with a searchable sidebar, sales overview, monthly income-versus-expenses chart, income and expense tracking, and separate dashboards for users, companies, buses, routes and schedules, and bookings.
+- Customers, company users, and admins can click their avatar to open photo-edit options, then upload or remove a JPG, PNG, or WebP profile photo (up to 8 MB). Uploaded photos are center-cropped, resized, and stored only in that browser.
 - Responsive layouts for desktop and mobile screens.
 
 Payments are simulated. The visual e-ticket appears in the browser; customers do not need to download it.
@@ -36,11 +37,12 @@ Payments are simulated. The visual e-ticket appears in the browser; customers do
 - `index.html` - homepage, trip search, destinations, and feature information.
 - `routes.html` - route filters, schedules, prices, and availability.
 - `booking.html` - seat selection, passenger details, and booking confirmation.
-- `account.html` - login, registration, and customer trips.
+- `account.html` - login, registration, and the signed-in customer dashboard.
 - `company.html` - bus company dashboard.
 - `admin.html` - administrator overview and sales report.
 - `admin-users.html`, `admin-companies.html`, `admin-buses.html`, `admin-routes.html`, `admin-bookings.html`, `admin-finance.html` - separate administrator feature dashboards.
 - `about.html` - information about BoSoNa.
+- `team.html` - the CEO’s message and the team’s shared focus areas.
 - `contact.html` - contact details and message form.
 
 ## Sample mode
@@ -64,6 +66,6 @@ These are development credentials only. Do not use them in a public deployment.
 - `css/style.css` - shared responsive styles used by every page.
 - `js/layout.js` - shared site navigation, footer, and account links.
 - `js/shared.js` - shared API access, formatting, and sample trip helpers.
-- `js/home.js`, `js/routes.js`, `js/booking.js`, `js/tickets.js`, `js/account.js`, `js/company.js`, `js/admin.js`, `js/admin-shared.js`, `js/admin-users.js`, `js/admin-companies.js`, `js/admin-buses.js`, `js/admin-routes.js`, `js/admin-bookings.js`, `js/admin-finance.js`, `js/about.js`, `js/contact.js` - page-specific behavior.
+- `js/home.js`, `js/routes.js`, `js/booking.js`, `js/tickets.js`, `js/account.js`, `js/company.js`, `js/admin.js`, `js/admin-shared.js`, `js/admin-users.js`, `js/admin-companies.js`, `js/admin-buses.js`, `js/admin-routes.js`, `js/admin-bookings.js`, `js/admin-finance.js`, `js/about.js`, `js/team.js`, `js/contact.js` - page-specific behavior.
 - `js/config.js` - backend API base URL.
 - `img/` - logo, destination photos, and illustrations.

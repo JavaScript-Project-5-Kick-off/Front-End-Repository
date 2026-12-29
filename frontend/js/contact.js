@@ -1,5 +1,5 @@
 import { $, api, detectLive, state } from './shared.js';
-import { mountLayout, syncAccountNavigation } from './layout.js';
+import { getLanguage, mountLayout, syncAccountNavigation } from './layout.js';
 
 mountLayout();
 syncAccountNavigation();
@@ -15,13 +15,15 @@ $('#contactForm').addEventListener('submit', async event => {
   };
   await detectLive();
   if (!state.live) {
-    note.textContent = 'Thanks! The booking server is not connected yet, so your message was not sent. It will work once the API is running.';
+    note.textContent = getLanguage() === 'km'
+      ? 'អរគុណ! ម៉ាស៊ីនមេកក់មិនបានភ្ជាប់នៅឡើយទេ ដូច្នេះសាររបស់អ្នកមិនបានផ្ញើទេ។'
+      : 'Thanks! The booking server is not connected yet, so your message was not sent. It will work once the API is running.';
     note.style.color = 'var(--brown)';
     return;
   }
   try {
     await api('/api/contact', { method: 'POST', body: JSON.stringify(payload) });
-    note.textContent = 'Thank you! Your message has been sent.';
+    note.textContent = getLanguage() === 'km' ? 'អរគុណ! សាររបស់អ្នកត្រូវបានផ្ញើរួចរាល់។' : 'Thank you! Your message has been sent.';
     event.target.reset();
   } catch (error) {
     note.textContent = error.message;
