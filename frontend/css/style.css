@@ -29,6 +29,8 @@ ul{list-style:none}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:50;background:var(--green);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#siteHeader{min-height:68px}
+body[data-page=admin] #siteHeader{min-height:0}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo-badge{width:44px;height:44px;box-sizing:border-box;background:#fff;border-radius:50%;padding:0;display:grid;place-items:center}
@@ -53,6 +55,26 @@ ul{list-style:none}
 .nav-toggle[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
 .nav-toggle[aria-expanded=true] span:nth-child(2){opacity:0}
 .nav-toggle[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto;}
+  @supports (view-transition-name:site-header){
+    .nav{view-transition-name:site-header}
+    .footer{view-transition-name:site-footer}
+    ::view-transition-old(root){animation:page-fade-out 225ms ease-in-out both}
+    ::view-transition-new(root){animation:page-fade-in 225ms ease-in-out both}
+    ::view-transition-group(site-header),
+    ::view-transition-group(site-footer),
+    ::view-transition-old(site-header),
+    ::view-transition-new(site-header),
+    ::view-transition-old(site-footer),
+    ::view-transition-new(site-footer){animation:none}
+  }
+  main{animation:page-content-enter 250ms ease-in-out both}
+  @keyframes page-fade-out{to{opacity:0}}
+  @keyframes page-fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes page-content-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
 
 /* hero */
 .hero{position:relative;min-height:640px;display:flex;align-items:center;color:#fff;overflow:hidden;
