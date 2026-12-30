@@ -14,7 +14,7 @@ const registerTab = $('#registerTab');
 const CUSTOMER_TEXT = {
   en: {
     workspace: 'Customer workspace', overview: 'Overview', myTrips: 'My trips', profile: 'My profile',
-    welcome: 'Welcome, customer!',
+    welcome: 'Welcome, {name}!',
     overviewTitle: 'Your travel dashboard', overviewDescription: 'Keep track of your bookings and upcoming journeys.',
     upcomingTrips: 'Upcoming trips', totalBookings: 'Total bookings', completedTrips: 'Completed trips',
     tripActivity: 'Trip activity', nextTrip: 'Your next trip', noUpcoming: 'You have no upcoming trips.',
@@ -46,7 +46,7 @@ const CUSTOMER_TEXT = {
   },
   km: {
     workspace: 'កន្លែងធ្វើការរបស់អតិថិជន', overview: 'ទិដ្ឋភាពទូទៅ', myTrips: 'ការធ្វើដំណើររបស់ខ្ញុំ', profile: 'ប្រវត្តិរូបរបស់ខ្ញុំ',
-    welcome: 'សូមស្វាគមន៍ អតិថិជន!',
+    welcome: 'សូមស្វាគមន៍ {name}!',
     overviewTitle: 'ផ្ទាំងគ្រប់គ្រងការធ្វើដំណើរ', overviewDescription: 'តាមដានការកក់ និងដំណើរខាងមុខរបស់អ្នក។',
     upcomingTrips: 'ដំណើរខាងមុខ', totalBookings: 'ការកក់សរុប', completedTrips: 'ដំណើរដែលបានបញ្ចប់',
     tripActivity: 'សកម្មភាពធ្វើដំណើរ', nextTrip: 'ដំណើរបន្ទាប់របស់អ្នក', noUpcoming: 'អ្នកមិនមានដំណើរខាងមុខទេ។',
@@ -84,6 +84,10 @@ const CUSTOMER_CITIES_KM = {
 };
 let customerLanguage = getLanguage() === 'km' ? 'km' : 'en';
 const customerText = key => CUSTOMER_TEXT[customerLanguage][key] || CUSTOMER_TEXT.en[key] || key;
+const customerWelcomeText = name => customerText('welcome').replace(
+  '{name}',
+  String(name || '').trim() || (customerLanguage === 'km' ? 'អតិថិជន' : 'customer')
+);
 const cityName = name => customerLanguage === 'km' ? (CUSTOMER_CITIES_KM[name] || name) : name;
 const tripDate = value => {
   const date = new Date(String(value).replace(' ', 'T'));
@@ -122,6 +126,9 @@ function applyCustomerLanguage(language) {
   localStorage.setItem('bosona_language', customerLanguage);
   customerAccount.querySelectorAll('[data-customer-i18n]').forEach(node => {
     node.textContent = customerText(node.dataset.customerI18n);
+  });
+  customerAccount.querySelectorAll('[data-customer-welcome]').forEach(node => {
+    node.textContent = customerWelcomeText(node.dataset.customerWelcome);
   });
   customerAccount.querySelectorAll('[data-customer-city]').forEach(node => {
     node.textContent = cityName(node.dataset.customerCity);
@@ -249,12 +256,12 @@ function metricCard(label, value, note, icon) {
     el('span', { class: 'overview-stat-note', 'data-customer-i18n': note }, customerText(note)));
 }
 
-function featureHeading(eyebrow, title, description) {
+function featureHeading(eyebrow, title, description, userName = '') {
   return el('header', { class: 'customer-feature-heading' },
     el('span', { class: 'overview-eyebrow', 'data-customer-i18n': eyebrow }, customerText(eyebrow)),
     el('h1', { 'data-customer-i18n': title }, customerText(title)),
     description === 'welcome'
-      ? el('p', { 'data-customer-i18n': 'welcome' }, customerText('welcome'))
+      ? el('p', { 'data-customer-i18n': 'welcome', 'data-customer-welcome': userName }, customerWelcomeText(userName))
       : el('p', { 'data-customer-i18n': description }, customerText(description)));
 }
 
@@ -410,7 +417,7 @@ async function showCustomerTrips(user) {
 
     const views = new Map([
       ['overview', el('section', { class: 'customer-feature-view customer-overview' },
-        featureHeading('workspace', 'overviewTitle', 'welcome'),
+        featureHeading('workspace', 'overviewTitle', 'welcome', user.name || ''),
         el('div', { class: 'overview-stats customer-stats' },
           metricCard('upcomingTrips', upcoming.length, 'upcomingTrips', '↗'),
           metricCard('totalBookings', bookings.length, 'bookingHistory', '▤'),
