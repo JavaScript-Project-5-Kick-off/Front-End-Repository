@@ -261,7 +261,7 @@ function initializeCompanyAvatar(user, initials, avatarButton, fileInput, status
 }
 
 window.addEventListener('pageshow', event => {
-  if (event.persisted && !sessionStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
+  if (event.persisted && !localStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
 });
 
 function showMessage(messageKey) {

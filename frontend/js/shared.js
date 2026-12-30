@@ -24,7 +24,7 @@ const ROUTES = [
 
 export const state = {
   live: false,
-  token: sessionStorage.getItem('bosona_token') || '',
+  token: localStorage.getItem('bosona_token') || '',
   user: null
 };
 
@@ -172,7 +172,7 @@ export async function ensureSession() {
   } catch {
     state.token = '';
     state.user = null;
-    sessionStorage.removeItem('bosona_token');
+    localStorage.removeItem('bosona_token');
     return null;
   }
 }
@@ -180,5 +180,5 @@ export async function ensureSession() {
 export function clearSession() {
   state.token = '';
   state.user = null;
-  sessionStorage.removeItem('bosona_token');
+  localStorage.removeItem('bosona_token');
 }

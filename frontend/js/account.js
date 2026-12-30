@@ -602,7 +602,7 @@ async function handleAuthentication(form, endpoint, getPayload, errorSelector) {
     const result = await api(endpoint, { method: 'POST', body: JSON.stringify(getPayload()) });
     state.token = result.token;
     state.user = result.user;
-    sessionStorage.setItem('bosona_token', state.token);
+    localStorage.setItem('bosona_token', state.token);
     await syncAccountNavigation();
     const destination = dashboardPath(result.user);
     if (destination) {

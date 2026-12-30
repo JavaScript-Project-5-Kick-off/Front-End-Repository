@@ -372,7 +372,7 @@ function mountAdminShell() {
 
 export async function initializeAdminPage() {
   window.addEventListener('pageshow', event => {
-    if (event.persisted && !sessionStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
+    if (event.persisted && !localStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
   });
   const {
     displayName, avatarButton, avatarInput, avatarStatus,
