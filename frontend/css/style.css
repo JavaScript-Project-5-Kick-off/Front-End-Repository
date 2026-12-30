@@ -39,6 +39,9 @@ ul{list-style:none}
 .nav-links a:not(.btn):hover,.nav-links a.active{background:rgba(255,255,255,.12);opacity:1}
 .nav-links [hidden]{display:none}
 .nav-cta{margin-left:10px;padding:10px 22px}
+.nav-profile-link{gap:8px}
+.nav-profile-avatar{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;overflow:hidden;border-radius:50%;background:var(--gold);color:var(--green-d);font-size:13px;font-weight:700;line-height:1}
+.nav-profile-avatar img{width:100%;height:100%;max-width:none;object-fit:cover}
 .language-switch{display:flex;align-items:center;gap:2px;padding:3px;margin-left:4px;border:1px solid #d9e2dc;border-radius:999px;background:#fff}
 .language-switch button{min-width:34px;height:30px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:#607068;font:700 11px 'Inter','Kantumruy Pro','Noto Sans Khmer',sans-serif;cursor:pointer;transition:background .18s,color .18s}
 .language-switch button:hover{background:#edf4ef;color:var(--green)}
@@ -851,6 +854,7 @@ body[data-page=admin]:not([data-admin-current]) .admin-topbar{background:#faf7f4
   .nav-links.open{display:flex}
   .language-switch{align-self:flex-start;margin:8px 0}
   .nav-cta{margin:10px 0 0}
+  .nav-profile-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .hero{min-height:0}
   .hero-content{padding:44px 0 56px}
   .search{grid-template-columns:1fr}

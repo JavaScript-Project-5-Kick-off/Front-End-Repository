@@ -17,8 +17,11 @@ const header = `<header class="nav" id="top">
         <button type="button" data-language="en" aria-label="Switch to English">EN</button>
         <button type="button" data-language="km" aria-label="Switch to Khmer">ខ្មែរ</button>
       </div>
+      <a data-nav="dashboard" class="btn btn-ghost nav-cta nav-profile-link" id="dashboardLink" href="${pageHref('account.html')}" hidden>
+        <span class="nav-profile-avatar" id="dashboardAvatar" aria-hidden="true"></span>
+        <span class="nav-profile-label" data-i18n="navDashboard">My Dashboard</span>
+      </a>
       <a data-nav="account" class="btn btn-ghost nav-cta" id="accountLink" href="${pageHref('account.html')}" data-i18n="navLogin">Login</a>
-      <a data-nav="dashboard" class="btn btn-gold nav-cta" id="dashboardLink" href="${pageHref('account.html')}" data-i18n="dashboard" hidden>Dashboard</a>
     </nav>
   </div>
 </header>`;
@@ -72,6 +75,7 @@ export function mountLayout() {
 export async function syncAccountNavigation() {
   const user = await ensureSession();
   const accountLink = $('#accountLink');
+  const dashboardLink = $('#dashboardLink');
   if (accountLink) {
     accountLink.href = pageHref('account.html');
     const key = user ? 'navLogout' : 'navLogin';
@@ -83,11 +87,28 @@ export async function syncAccountNavigation() {
       location.href = pageHref('account.html');
     } : null;
   }
+  if (dashboardLink) {
+    dashboardLink.hidden = !user;
+    if (user) {
+      const dashboardPages = { customer: 'account.html', company: 'company.html', admin: 'admin.html' };
+      dashboardLink.href = pageHref(dashboardPages[user.role] || 'account.html');
+      const avatar = $('#dashboardAvatar');
+      if (avatar) {
+        const initial = String(user.name || '').trim().charAt(0).toLocaleUpperCase();
+        const savedAvatar = localStorage.getItem(`bosona_customer_avatar_${user.id}`);
+        if (savedAvatar) {
+          avatar.replaceChildren(el('img', { src: savedAvatar, alt: '' }));
+        } else {
+          avatar.textContent = initial;
+        }
+      }
+    }
+  }
   return user;
 }
 
 const translations = {
-  en: { navLogin: 'Login', navLogout: 'Logout' },
+  en: { navLogin: 'Login', navLogout: 'Logout', navDashboard: 'My Dashboard' },
   km: {
     navHome: 'ទំព័រដើម',
     navBook: 'កក់ឡាន',
@@ -96,6 +117,7 @@ const translations = {
     navContact: 'ទំនាក់ទំនង',
     navLogin: 'ចូលគណនី',
     navLogout: 'ចាកចេញ',
+    navDashboard: 'ផ្ទាំងគ្រប់គ្រងរបស់ខ្ញុំ',
     dashboard: 'ផ្ទាំងគ្រប់គ្រង',
     travelSimple: 'ធ្វើដំណើរអោយសម្រួល',
     journeyStarts: 'ដំណើររបស់អ្នកចាប់ផ្តើមនៅទីនេះ',
