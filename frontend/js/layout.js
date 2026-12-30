@@ -11,6 +11,7 @@ const header = `<header class="nav" id="top">
       <a data-nav="home" href="${pageHref('index.html')}" data-i18n="navHome">Home</a>
       <a data-nav="routes" href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a>
       <a data-nav="about" href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a>
+      <a data-nav="team" href="${pageHref('team.html')}" data-i18n="navTeam">Our Team</a>
       <a data-nav="contact" href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a>
       <div class="language-switch" role="group" aria-label="Language">
         <button type="button" data-language="en" aria-label="Switch to English">EN</button>
@@ -33,6 +34,7 @@ const footer = `<footer class="footer">
         <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg></a>
       </div>
     </div>
+    <div><h4 data-i18n="quickLinks">Quick Links</h4><ul><li><a href="${pageHref('index.html')}" data-i18n="navHome">Home</a></li><li><a href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a></li><li><a href="${pageHref('account.html')}" data-i18n="accountTitle">Account</a></li><li><a href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a></li><li><a href="${pageHref('team.html')}" data-i18n="navTeam">Our Team</a></li><li><a href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a></li></ul></div>
     <div><h4>Popular Destinations</h4><ul id="footerDestinations"></ul></div>
     <div><h4>Contact</h4><ul class="muted"><li>hello@bosona.test</li><li>+855 12 345 678</li><li>Phnom Penh, Cambodia</li></ul></div>
   </div>
@@ -90,6 +92,7 @@ const translations = {
     navHome: 'ទំព័រដើម',
     navBook: 'កក់ឡាន',
     navAbout: 'អំពីយើង',
+    navTeam: 'ក្រុមការងាររបស់យើង',
     navContact: 'ទំនាក់ទំនង',
     navLogin: 'ចូលគណនី',
     navLogout: 'ចាកចេញ',
