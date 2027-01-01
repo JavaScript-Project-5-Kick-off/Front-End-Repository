@@ -657,8 +657,21 @@ async function initAccount() {
     } else {
       await showCustomerTrips(user);
     }
-  } else if (window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints === 0) {
-    $('#loginEmail').focus({ preventScroll: true });
+  } else if (!location.hash && window.scrollY === 0) {
+    requestAnimationFrame(() => {
+      if (location.hash || window.scrollY > 0) return;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const shouldFocus = window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints === 0;
+      const focusLoginEmail = () => {
+        $('#loginEmail').focus({ preventScroll: true });
+      };
+      if (shouldFocus && behavior === 'smooth' && 'onscrollend' in document) {
+        document.addEventListener('scrollend', focusLoginEmail, { once: true });
+      } else if (shouldFocus) {
+        focusLoginEmail();
+      }
+      forms.scrollIntoView({ behavior, block: 'start' });
+    });
   }
 }
 
