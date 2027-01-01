@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="layout-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
       <nav class="admin-feature-nav" id="adminFeatureNav" aria-label="Admin dashboard features"></nav>
       <div id="adminFeatureContent" aria-live="polite">
         <p class="err" id="adminNotice" role="alert"></p>
-        <div class="finance-summary" id="financeSummary"><p class="card page-panel">Loading finance summary…</p></div>
+        <div class="finance-summary" id="financeSummary"><p class="card page-panel loading-state" aria-busy="true">Loading finance summary…</p></div>
         <form class="card dashboard-panel form-grid finance-form" id="expenseForm">
           <div class="finance-form-heading">
             <h2>Record an Expense</h2>
@@ -56,7 +56,7 @@
             <span class="finance-form-hint">Currency: USD</span>
           </div>
         </form>
-        <div id="financeExpenses"><p class="card page-panel">Loading expense records…</p></div>
+        <div id="financeExpenses"><p class="card page-panel loading-state" aria-busy="true">Loading expense records…</p></div>
       </div>
     </div></section>
   </main>

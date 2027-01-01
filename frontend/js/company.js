@@ -1,6 +1,8 @@
 import { $, api, clearSession, el, ensureSession, fmtDate, fmtTime, money, pageHref } from './shared.js';
+import { markLayoutReady } from './layout.js';
 
 const dashboard = $('#companyDashboard');
+markLayoutReady();
 const COMPANY_TEXT = {
   en: {
     companyWorkspace: 'Company workspace', companyDashboard: 'Company dashboard', goToAccount: 'Go to Account',
@@ -189,7 +191,7 @@ function initializeCompanyAvatar(user, initials, avatarButton, fileInput, status
     });
   };
   const setImage = image => {
-    avatarButton.replaceChildren(el('img', { src: image, alt: '' }));
+    avatarButton.replaceChildren(el('img', { src: image, alt: '', width: 40, height: 40 }));
     removeButton.hidden = false;
   };
   try {
@@ -342,7 +344,7 @@ function nextDeparturePanel(schedule) {
 }
 
 async function loadDashboard(user) {
-  dashboard.replaceChildren(el('p', { class: 'card page-panel', 'data-company-i18n': 'loading' }, companyText('loading')));
+  dashboard.replaceChildren(el('p', { class: 'card page-panel loading-state', 'aria-busy': 'true', 'data-company-i18n': 'loading' }, companyText('loading')));
   try {
     const [buses, routes, schedules, bookings] = await Promise.all([
       api('/api/buses'),

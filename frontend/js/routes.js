@@ -114,6 +114,8 @@ function renderFilters() {
 
 function renderTrips() {
   const grid = $('#routeGrid');
+  grid.removeAttribute('aria-busy');
+  grid.removeAttribute('aria-label');
   const empty = $('#routeEmpty');
   const selected = trips.filter(trip => !originFilter || trip.from === originFilter);
   const count = currentFilters.from || currentFilters.to || currentFilters.date ? selected.length : visibleCount;
@@ -130,6 +132,9 @@ async function searchRoutes(filters, { updateUrl = false } = {}) {
   currentFilters = filters;
   originFilter = '';
   visibleCount = 9;
+  const grid = $('#routeGrid');
+  grid.setAttribute('aria-busy', 'true');
+  grid.setAttribute('aria-label', getLanguage() === 'km' ? 'កំពុងផ្ទុកផ្លូវឡានក្រុង' : 'Loading bus routes');
   $('#routeSearchError').textContent = '';
   try {
     trips = await loadTrips(filters);

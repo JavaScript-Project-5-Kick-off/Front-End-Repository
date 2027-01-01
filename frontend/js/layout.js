@@ -3,7 +3,7 @@ import { $, DESTS, assetHref, clearSession, el, ensureSession, pageHref } from '
 const header = `<header class="nav" id="top">
   <div class="container nav-inner">
     <a href="${pageHref('index.html')}" class="brand" aria-label="BoSoNa home">
-      <span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt=""></span>
+      <span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt="" width="37" height="20"></span>
       <span class="brand-name">BoSoNa</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -29,7 +29,7 @@ const header = `<header class="nav" id="top">
 const footer = `<footer class="footer">
   <div class="container footer-grid">
     <div>
-      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt=""></span><span class="brand-name">BoSoNa</span></a>
+      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt="" width="37" height="20"></span><span class="brand-name">BoSoNa</span></a>
       <p class="muted" data-i18n="footerText">Travel Made Simple. Bus ticket booking for journeys across Cambodia.</p>
       <div class="social social-light" aria-label="Social media">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
@@ -56,13 +56,37 @@ export function mountLayout() {
 
   const toggle = $('#navToggle');
   const links = $('#navLinks');
+  const updateMenuLabel = expanded => {
+    const language = getLanguage();
+    toggle.setAttribute('aria-label', language === 'km'
+      ? (expanded ? 'បិទម៉ឺនុយ' : 'បើកម៉ឺនុយ')
+      : (expanded ? 'Close menu' : 'Open menu'));
+  };
+  updateMenuLabel(false);
   toggle.addEventListener('click', () => {
     const expanded = links.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(expanded));
+    updateMenuLabel(expanded);
+  });
+  document.addEventListener('languagechange', () => updateMenuLabel(links.classList.contains('open')));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && links.classList.contains('open')) {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      updateMenuLabel(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!links.classList.contains('open') || links.contains(event.target) || toggle.contains(event.target)) return;
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    updateMenuLabel(false);
   });
   links.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
     links.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
+    updateMenuLabel(false);
   }));
 
   const destinationList = $('#footerDestinations');
@@ -70,6 +94,12 @@ export function mountLayout() {
     el('li', {}, el('a', { href: pageHref(`routes.html?to=${encodeURIComponent(destination.name)}`) }, destination.name))
   ));
   setupReveal();
+  markLayoutReady();
+}
+
+export function markLayoutReady() {
+  setupImageMotion();
+  document.documentElement.classList.add('layout-ready');
 }
 
 export async function syncAccountNavigation() {
@@ -294,4 +324,26 @@ function setupReveal() {
     }
   }), { threshold: .12 });
   document.querySelectorAll('.reveal:not(.in)').forEach(node => observer.observe(node));
+}
+
+function setupImageMotion() {
+  const markImage = image => {
+    if (image.classList.contains('logo')) return;
+    if (!image.hasAttribute('loading')) image.loading = 'lazy';
+    image.decoding = 'async';
+    image.classList.add('image-fade');
+    const markReady = () => image.classList.add('image-ready');
+    if (image.complete) markReady();
+    else {
+      image.addEventListener('load', markReady, { once: true });
+      image.addEventListener('error', markReady, { once: true });
+    }
+  };
+  document.querySelectorAll('img').forEach(markImage);
+  const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (!(node instanceof Element)) return;
+    if (node.matches('img')) markImage(node);
+    node.querySelectorAll('img').forEach(markImage);
+  })));
+  observer.observe(document.body, { childList: true, subtree: true });
 }

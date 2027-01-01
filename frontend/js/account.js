@@ -176,7 +176,7 @@ function initializeCustomerAvatar(user, initials, avatarButton, fileInput, statu
     });
   };
   const setImage = image => {
-    avatarButton.replaceChildren(el('img', { src: image, alt: '' }));
+    avatarButton.replaceChildren(el('img', { src: image, alt: '', width: 40, height: 40 }));
     removeButton.hidden = false;
   };
   try {
@@ -341,7 +341,7 @@ function showDashboardError(error, user) {
 async function showCustomerTrips(user) {
   customerAccount.hidden = false;
   customerAccount.className = 'customer-dashboard-root';
-  customerAccount.replaceChildren(el('p', { class: 'card page-panel customer-loading' }, customerText('loading')));
+  customerAccount.replaceChildren(el('p', { class: 'card page-panel customer-loading loading-state', 'aria-busy': 'true' }, customerText('loading')));
   try {
     const bookings = await api('/api/bookings/my');
     const now = Date.now();

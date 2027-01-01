@@ -1,4 +1,5 @@
 import { $, api, clearSession, el, ensureSession, fmtDate, fmtTime, money, pageHref } from './shared.js';
+import { markLayoutReady } from './layout.js';
 
 export { $, api, el, fmtDate, fmtTime, money, pageHref };
 
@@ -135,7 +136,7 @@ function initializeAdminAvatar(user, avatarButton, fileInput, status, dialog, di
     });
   };
   const setImage = image => {
-    avatarButton.replaceChildren(el('img', { src: image, alt: '' }));
+    avatarButton.replaceChildren(el('img', { src: image, alt: '', width: 40, height: 40 }));
     removeButton.hidden = false;
   };
   try {
@@ -367,6 +368,7 @@ function mountAdminShell() {
   document.body.append(el('div', { class: 'admin-shell' }, sidebar, main));
   document.body.append(avatarDialog);
   translateAdminShell(savedLanguage);
+  markLayoutReady();
   return { displayName, avatarButton, avatarInput, avatarStatus, avatarDialog, avatarDialogStatus, avatarRemoveButton };
 }
 

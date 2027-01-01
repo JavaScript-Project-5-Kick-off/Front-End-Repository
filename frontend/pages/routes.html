@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="layout-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,7 +27,7 @@
         </form>
         <p class="form-error route-error" id="routeSearchError" role="alert"></p>
         <div class="route-filter" id="routeFilter" role="group" aria-label="Filter routes by origin"></div>
-        <div class="grid route-grid" id="routeGrid" aria-live="polite"></div>
+        <div class="grid route-grid" id="routeGrid" aria-label="Loading bus routes" aria-live="polite" aria-busy="true"></div>
         <p class="empty" id="routeEmpty" data-i18n="routeEmpty" hidden>No buses match your search. Try another date or route.</p>
         <button class="btn btn-secondary load-more" id="loadMore" type="button" data-i18n="showMore" hidden>Show more schedules</button>
       </div>

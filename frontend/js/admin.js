@@ -377,7 +377,7 @@ function welcomeMessage() {
 }
 
 async function loadDashboard() {
-  dashboard.replaceChildren(el('p', { class: 'card page-panel' },
+  dashboard.replaceChildren(el('p', { class: 'card page-panel loading-state', 'aria-busy': 'true' },
     tr('Loading admin overview…', 'loadingOverview') || 'Loading admin overview…'));
   try {
     const [report, bookings, routes, trips, finance] = await Promise.all([

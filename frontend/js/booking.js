@@ -157,6 +157,8 @@ function renderPayment(result, passenger) {
           el('img', {
             class: 'demo-payment-qr',
             src: assetHref('img/demo-payment-qr.svg'),
+            width: 180,
+            height: 180,
             alt: 'Demo QR code. Scanning it displays a not-a-payment message.'
           }),
           el('p', {}, 'Demo QR only — scanning shows “BOSONA DEMO ONLY - NOT A PAYMENT.” It is not a bank payment code.')
