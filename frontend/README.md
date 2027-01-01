@@ -4,7 +4,7 @@ The BoSoNa frontend is a static HTML, CSS, and JavaScript website. It has no bui
 
 ## Run locally
 
-1. Start the backend and database by following [the backend README](../backend/README.md).
+1. To use live data and login, start the backend and database by following [the backend README](../backend/README.md). This step is optional for frontend-only sample mode.
 2. Serve this folder using VS Code Live Server, or use a terminal:
 
    ```powershell
@@ -13,7 +13,7 @@ The BoSoNa frontend is a static HTML, CSS, and JavaScript website. It has no bui
 
 3. Open `http://localhost:5500`.
 
-The frontend connects to `http://localhost:3000` by default. Change the API URL in `js/config.js` when using a different backend:
+By default, `js/config.js` has an empty API URL, so the frontend does not contact a backend. It shows sample data and login/registration are unavailable. To connect a running backend, set its URL in `js/config.js`:
 
 ```js
 window.BOSONA_CONFIG = { API_BASE: 'http://localhost:3000' };
@@ -42,12 +42,11 @@ Payments are simulated. The visual e-ticket appears in the browser; customers do
 - `admin.html` - administrator overview and sales report.
 - `admin-users.html`, `admin-companies.html`, `admin-buses.html`, `admin-routes.html`, `admin-bookings.html`, `admin-finance.html` - separate administrator feature dashboards.
 - `about.html` - information about BoSoNa.
-- `team.html` - the CEO’s message and the team’s shared focus areas.
 - `contact.html` - contact details and message form.
 
 ## Sample mode
 
-If the backend or database is unavailable, the website displays clearly labelled sample trips and keeps demo bookings in the current browser's local storage. Sample data is not shared with the backend or other browsers. The **Live availability** label indicates that the API and database connection are available.
+If the API URL is empty, or the backend/database is unavailable, the website displays clearly labelled sample trips and keeps demo bookings in the current browser's local storage. Sample data is not shared with the backend or other browsers. Login and registration require a configured, reachable backend and are unavailable in sample mode. The **Live availability** label indicates that the API and database connection are available.
 
 ## Demo accounts
 
@@ -66,6 +65,6 @@ These are development credentials only. Do not use them in a public deployment.
 - `css/style.css` - shared responsive styles used by every page.
 - `js/layout.js` - shared site navigation, footer, and account links.
 - `js/shared.js` - shared API access, formatting, and sample trip helpers.
-- `js/home.js`, `js/routes.js`, `js/booking.js`, `js/tickets.js`, `js/account.js`, `js/company.js`, `js/admin.js`, `js/admin-shared.js`, `js/admin-users.js`, `js/admin-companies.js`, `js/admin-buses.js`, `js/admin-routes.js`, `js/admin-bookings.js`, `js/admin-finance.js`, `js/about.js`, `js/team.js`, `js/contact.js` - page-specific behavior.
+- `js/home.js`, `js/routes.js`, `js/booking.js`, `js/tickets.js`, `js/account.js`, `js/company.js`, `js/admin.js`, `js/admin-shared.js`, `js/admin-users.js`, `js/admin-companies.js`, `js/admin-buses.js`, `js/admin-routes.js`, `js/admin-bookings.js`, `js/admin-finance.js`, `js/about.js`, `js/contact.js` - page-specific behavior.
 - `js/config.js` - backend API base URL.
 - `img/` - logo, destination photos, and illustrations.

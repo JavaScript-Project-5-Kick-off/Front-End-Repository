@@ -1,4 +1,4 @@
-import { $, CITIES, api, detectLive, duration, el, fmtDate, fmtTime, loadTrips, money, state, toDate } from './shared.js';
+import { $, CITIES, PROVINCES, api, detectLive, duration, el, fmtDate, fmtTime, loadTrips, money, state, toDate } from './shared.js';
 import { cityNamesKm, getLanguage, mountLayout, syncAccountNavigation, t } from './layout.js';
 
 mountLayout();
@@ -6,13 +6,14 @@ syncAccountNavigation();
 const params = new URLSearchParams(location.search);
 const fromSelect = $('#routeFrom');
 const toSelect = $('#routeTo');
+const provinceNames = new Map(PROVINCES.map(province => [province.value, province.name]));
 const anyOrigin = el('option', { value: '' }, 'Any city');
 const anyDestination = el('option', { value: '' }, 'Any destination');
 fromSelect.append(anyOrigin.cloneNode(true));
 toSelect.append(anyDestination);
-CITIES.forEach(city => {
-  fromSelect.append(el('option', { value: city }, city));
-  toSelect.append(el('option', { value: city }, city));
+PROVINCES.forEach(({ name, value }) => {
+  fromSelect.append(el('option', { value }, name));
+  toSelect.append(el('option', { value }, name));
 });
 
 function applyRouteLanguage() {
@@ -20,10 +21,12 @@ function applyRouteLanguage() {
   anyOrigin.textContent = km ? t('anyCity') : 'Any city';
   anyDestination.textContent = km ? t('anyDestination') : 'Any destination';
   fromSelect.querySelectorAll('option:not([value=""])').forEach(option => {
-    option.textContent = km ? (cityNamesKm[option.value] || option.value) : option.value;
+    const name = provinceNames.get(option.value) || option.value;
+    option.textContent = km ? (cityNamesKm[name] || name) : name;
   });
   toSelect.querySelectorAll('option:not([value=""])').forEach(option => {
-    option.textContent = km ? (cityNamesKm[option.value] || option.value) : option.value;
+    const name = provinceNames.get(option.value) || option.value;
+    option.textContent = km ? (cityNamesKm[name] || name) : name;
   });
   renderStatus();
   renderFilters();
@@ -38,8 +41,8 @@ function localDate(value) {
   if (getLanguage() !== 'km') return fmtDate(value);
   return new Intl.DateTimeFormat('km-KH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(toDate(value));
 }
-if (CITIES.includes(params.get('from'))) fromSelect.value = params.get('from');
-if (CITIES.includes(params.get('to'))) toSelect.value = params.get('to');
+if (PROVINCES.some(province => province.value === params.get('from'))) fromSelect.value = params.get('from');
+if (PROVINCES.some(province => province.value === params.get('to'))) toSelect.value = params.get('to');
 if (params.get('date')) $('#routeDate').value = params.get('date');
 let trips = [];
 let originFilter = '';

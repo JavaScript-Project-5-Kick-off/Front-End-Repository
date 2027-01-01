@@ -62,7 +62,7 @@ function renderSeats() {
   continueButton.addEventListener('click', () => renderPassengerForm([...chosen].sort((a, b) => a - b)));
   content.replaceChildren(
     tripHeader(),
-    el('section', { class: 'card page-panel' },
+    el('section', { id: 'seatSelection', class: 'card page-panel' },
       el('h2', {}, 'Choose your seats'),
       el('div', { class: 'legend' },
         el('span', {}, el('i', { style: 'background:#dcefe5' }), 'Free'),
@@ -73,6 +73,19 @@ function renderSeats() {
       el('div', { class: 'summary' }, el('div', {}, 'Total: ', total), continueButton))
   );
   update();
+}
+
+function scrollToSeatSelectionOnOpen() {
+  if (location.hash || window.scrollY > 0) return;
+  requestAnimationFrame(() => {
+    if (location.hash || window.scrollY > 0) return;
+    const selection = $('#seatSelection');
+    if (!selection) return;
+    selection.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  });
 }
 
 function renderPassengerForm(seats) {
@@ -303,6 +316,7 @@ async function init() {
     }
     taken = state.live ? new Set((await api(`/api/trips/${trip.id}/seats`)).taken) : sampleTaken(trip);
     renderSeats();
+    scrollToSeatSelectionOnOpen();
   } catch (error) {
     showError(error.message);
   }

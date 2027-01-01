@@ -30,8 +30,7 @@ const CUSTOMER_TEXT = {
     accountDetails: 'Account details', fullName: 'Full name', email: 'Email',
     customerAccount: 'Customer account', support: 'Need help?', contactSupport: 'Contact BoSoNa support',
     browseRoutes: 'Browse routes', logout: 'Log out', backToWebsite: '← Back to website',
-    search: 'Search trips, routes, or booking codes…',
-    searchLabel: 'Search your bookings by route or booking code', language: 'Choose language',
+    language: 'Choose language',
     switchEnglish: 'Switch to English', switchKhmer: 'Switch to Khmer',
     changePhoto: 'Change profile photo', photoSaved: 'Profile photo saved in this browser.',
     photoInvalid: 'Choose a JPG, PNG, or WebP image.', photoTooLarge: 'Choose an image smaller than 8 MB.',
@@ -62,8 +61,7 @@ const CUSTOMER_TEXT = {
     accountDetails: 'ព័ត៌មានគណនី', fullName: 'ឈ្មោះពេញ', email: 'អ៊ីមែល',
     customerAccount: 'គណនីអតិថិជន', support: 'ត្រូវការជំនួយ?', contactSupport: 'ទាក់ទងជំនួយ BoSoNa',
     browseRoutes: 'មើលផ្លូវធ្វើដំណើរ', logout: 'ចាកចេញ', backToWebsite: '← ត្រឡប់ទៅគេហទំព័រ',
-    search: 'ស្វែងរកដំណើរ ផ្លូវ ឬលេខកូដកក់…',
-    searchLabel: 'ស្វែងរកការកក់តាមផ្លូវ ឬលេខកូដកក់', language: 'ជ្រើសរើសភាសា',
+    language: 'ជ្រើសរើសភាសា',
     switchEnglish: 'ប្តូរទៅភាសាអង់គ្លេស', switchKhmer: 'ប្តូរទៅភាសាខ្មែរ',
     changePhoto: 'ប្តូររូបភាពប្រវត្តិរូប', photoSaved: 'បានរក្សាទុករូបភាពក្នុងកម្មវិធីរុករកនេះ។',
     photoInvalid: 'សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WebP។', photoTooLarge: 'សូមជ្រើសរើសរូបភាពតូចជាង 8 MB។',
@@ -145,11 +143,6 @@ function applyCustomerLanguage(language) {
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute('aria-label', customerText(button.dataset.language === 'km' ? 'switchKhmer' : 'switchEnglish'));
   });
-  const search = customerAccount.querySelector('.admin-search input');
-  if (search) {
-    search.placeholder = customerText('search');
-    search.setAttribute('aria-label', customerText('searchLabel'));
-  }
   const languageGroup = customerAccount.querySelector('.admin-language-switch');
   if (languageGroup) languageGroup.setAttribute('aria-label', customerText('language'));
   const avatarButton = customerAccount.querySelector('.customer-avatar-button');
@@ -304,7 +297,7 @@ function buildTripRow(booking, category, user) {
     el('summary', { 'data-customer-i18n': 'viewTicket' }, customerText('viewTicket')),
     createTicketCard({ ...booking, name: user.name }, () => showCustomerTrips(user)));
   return el('article', {
-    class: 'customer-trip-card customer-searchable-row',
+    class: 'customer-trip-card',
     'data-trip-category': category
   },
   el('div', { class: 'customer-trip-main' },
@@ -356,8 +349,6 @@ async function showCustomerTrips(user) {
     const pastCount = records.filter(record => record.category === 'past').length;
     const tripRows = records.map(record => buildTripRow(record.booking, record.category, user));
     let activeFilter = 'all';
-    let searchQuery = '';
-
     const filters = el('div', { class: 'customer-trip-filters', role: 'group', 'aria-label': customerText('bookingHistory') });
     const filterKeys = ['all', 'upcoming', 'past', 'cancelled'];
     const filterButtons = filterKeys.map(key => {
@@ -390,8 +381,7 @@ async function showCustomerTrips(user) {
       let visible = 0;
       tripRows.forEach(row => {
         const categoryMatches = activeFilter === 'all' || row.dataset.tripCategory === activeFilter;
-        const searchMatches = !searchQuery || row.textContent.toLocaleLowerCase().includes(searchQuery);
-        row.hidden = !categoryMatches || !searchMatches;
+        row.hidden = !categoryMatches;
         if (!row.hidden) visible++;
       });
       noTrips.hidden = visible > 0;
@@ -480,15 +470,6 @@ async function showCustomerTrips(user) {
     }, customerText('backToWebsite'));
     const sidebar = el('aside', { class: 'admin-sidebar customer-sidebar' }, backLink, navigation);
 
-    const searchInput = el('input', {
-      type: 'search',
-      placeholder: customerText('search'),
-      'aria-label': customerText('searchLabel')
-    });
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value.trim().toLocaleLowerCase();
-      updateTripRows();
-    });
     const languageButtons = [
       el('button', { class: 'admin-language-option', type: 'button', 'data-language': 'en', 'aria-pressed': 'false' }, 'EN'),
       el('button', { class: 'admin-language-option', type: 'button', 'data-language': 'km', 'aria-pressed': 'false' }, 'ខ្មែរ')
@@ -558,7 +539,6 @@ async function showCustomerTrips(user) {
         el('span', { class: 'admin-account-name' }, user.name,
           el('small', { 'data-customer-i18n': 'customerAccount' }, customerText('customerAccount')),
           avatarStatus)),
-      el('label', { class: 'admin-search' }, searchInput),
       el('div', { class: 'admin-account' }, languageSwitch, logout));
 
     customerAccount.className = 'admin-shell customer-shell customer-dashboard-root';
@@ -605,7 +585,7 @@ async function handleAuthentication(form, endpoint, getPayload, errorSelector) {
   button.disabled = true;
   try {
     await detectLive();
-    if (!state.live) throw new Error('The booking server is not connected. Please start the API and try again.');
+    if (!state.live) throw new Error('Login and registration require a running API. Set API_BASE in js/config.js to connect it.');
     const result = await api(endpoint, { method: 'POST', body: JSON.stringify(getPayload()) });
     state.token = result.token;
     state.user = result.user;

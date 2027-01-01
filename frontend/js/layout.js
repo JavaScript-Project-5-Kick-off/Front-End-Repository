@@ -11,7 +11,6 @@ const header = `<header class="nav" id="top">
       <a data-nav="home" href="${pageHref('index.html')}" data-i18n="navHome">Home</a>
       <a data-nav="routes" href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a>
       <a data-nav="about" href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a>
-      <a data-nav="team" href="${pageHref('team.html')}" data-i18n="navTeam">Our Team</a>
       <a data-nav="contact" href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a>
       <div class="language-switch" role="group" aria-label="Language">
         <button type="button" data-language="en" aria-label="Switch to English">EN</button>
@@ -37,7 +36,7 @@ const footer = `<footer class="footer">
         <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg></a>
       </div>
     </div>
-    <div><h4 data-i18n="quickLinks">Quick Links</h4><ul><li><a href="${pageHref('index.html')}" data-i18n="navHome">Home</a></li><li><a href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a></li><li><a href="${pageHref('account.html')}" data-i18n="accountTitle">Account</a></li><li><a href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a></li><li><a href="${pageHref('team.html')}" data-i18n="navTeam">Our Team</a></li><li><a href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a></li></ul></div>
+    <div><h4 data-i18n="quickLinks">Quick Links</h4><ul><li><a href="${pageHref('index.html')}" data-i18n="navHome">Home</a></li><li><a href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a></li><li><a href="${pageHref('account.html')}" data-i18n="accountTitle">Account</a></li><li><a href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a></li><li><a href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a></li></ul></div>
     <div><h4>Popular Destinations</h4><ul id="footerDestinations"></ul></div>
     <div><h4>Contact</h4><ul class="muted"><li>hello@bosona.test</li><li>+855 12 345 678</li><li>Phnom Penh, Cambodia</li></ul></div>
   </div>
@@ -119,15 +118,18 @@ export async function syncAccountNavigation() {
   }
   if (dashboardLink) {
     dashboardLink.hidden = !user;
+    dashboardLink.setAttribute('aria-label', translations[getLanguage()].navDashboard);
     if (user) {
       const dashboardPages = { customer: 'account.html', company: 'company.html', admin: 'admin.html' };
       dashboardLink.href = pageHref(dashboardPages[user.role] || 'account.html');
+      const name = String(user.name || '').trim();
+      const initial = name.charAt(0).toLocaleUpperCase() || String(user.role || 'U').charAt(0).toLocaleUpperCase();
       const avatar = $('#dashboardAvatar');
       if (avatar) {
-        const initial = String(user.name || '').trim().charAt(0).toLocaleUpperCase();
         const savedAvatar = localStorage.getItem(`bosona_customer_avatar_${user.id}`);
+        dashboardLink.classList.toggle('has-profile-photo', Boolean(savedAvatar));
         if (savedAvatar) {
-          avatar.replaceChildren(el('img', { src: savedAvatar, alt: '' }));
+          avatar.replaceChildren(el('img', { src: savedAvatar, alt: '', width: 28, height: 28 }));
         } else {
           avatar.textContent = initial;
         }
@@ -143,7 +145,6 @@ const translations = {
     navHome: 'ទំព័រដើម',
     navBook: 'កក់ឡាន',
     navAbout: 'អំពីយើង',
-    navTeam: 'ក្រុមការងាររបស់យើង',
     navContact: 'ទំនាក់ទំនង',
     navLogin: 'ចូលគណនី',
     navLogout: 'ចាកចេញ',
@@ -155,7 +156,7 @@ const translations = {
     departureCity: 'ទីក្រុងចេញដំណើរ',
     destinationCity: 'ទីក្រុងគោលដៅ',
     travelDate: 'កាលបរិច្ឆេទធ្វើដំណើរ',
-    searchBuses: 'ស្វែងរកឡាន',
+    getStarted: 'ចាប់ផ្តើម',
     popularKicker: 'ទៅទីណាបន្ទាប់?',
     popularTitle: 'ស្វែងយល់ទិសដៅពេញនិយម',
     popularSub: 'ប្រាំមួយទីកន្លែងពេញនិយមរបស់កម្ពុជា សម្រាប់ការកក់ដ៏សម្រួល',
@@ -215,22 +216,6 @@ const translations = {
     storyBullet1: 'កាលវិភាគ កៅអី និងតម្លៃច្បាស់លាស់',
     storyBullet2: 'លេខកូដកក់ពិសេសសម្រាប់សំបុត្រនីមួយៗ',
     storyBullet3: 'ប្រើបានលើទូរស័ព្ទ ថេប្លេត និងកុំព្យូទ័រ',
-    meetTeam: 'ស្វែងយល់អំពីក្រុមការងាររបស់យើង',
-    teamKicker: 'ក្រុមការងាររបស់យើង',
-    teamTitle: 'ក្រុមការងារដែលផ្តោតលើការធ្វើដំណើរងាយស្រួល',
-    teamSub: 'យើងកំពុងបង្កើតវិធីសាមញ្ញជាងមុនសម្រាប់អ្នកដំណើរ និងក្រុមហ៊ុនឡានក្រុងក្នុងការរៀបចំការធ្វើដំណើរទូទាំងប្រទេសកម្ពុជា។',
-    ceoKicker: 'សារពីនាយកប្រតិបត្តិ',
-    ceoTitle: 'ការធ្វើដំណើរដែលងាយស្រួលរៀបចំ',
-    ceoMessage: 'ក្នុងនាមជានាយកប្រតិបត្តិរបស់ BoSoNa ខ្ញុំជឿថាការរៀបចំដំណើរតាមឡានក្រុងគួរតែមានភាពងាយស្រួល និងអាចទុកចិត្តបាន។ ក្រុមការងាររបស់យើងកំពុងរួមបញ្ចូលផ្លូវ កាលវិភាគ ការជ្រើសរើសកៅអី និងព័ត៌មានសំបុត្រនៅកន្លែងតែមួយ។ យើងនឹងបន្តស្តាប់អ្នកដំណើរ និងដៃគូក្រុមហ៊ុនឡានក្រុង ដើម្បីកែលម្អ BoSoNa។',
-    ceoRole: 'នាយកប្រតិបត្តិ',
-    teamFocusTitle: 'ការងាររួមរបស់យើង',
-    teamFocusSub: 'យើងយកចិត្តទុកដាក់លើគ្រប់ដំណាក់កាល ចាប់ពីការស្វែងរកដំណើរ រហូតដល់ការឡើងជិះឡាន។',
-    travelerFocusTitle: 'បទពិសោធន៍អ្នកដំណើរ',
-    travelerFocusText: 'យើងចង់ធ្វើឱ្យការប្រៀបធៀបផ្លូវ ការជ្រើសរើសកៅអី និងការតាមដានព័ត៌មានការកក់មានភាពងាយស្រួល។',
-    partnerFocusTitle: 'ឧបករណ៍សម្រាប់ក្រុមហ៊ុនឡានក្រុង',
-    partnerFocusText: 'យើងបង្កើតឧបករណ៍ដែលជួយក្រុមហ៊ុនរៀបចំឡាន កាលវិភាគ និងការកក់។',
-    improvementFocusTitle: 'ការកែលម្អជាបន្តបន្ទាប់',
-    improvementFocusText: 'យើងបន្តកែលម្អ BoSoNa ដោយផ្អែកលើតម្រូវការរបស់អ្នកដំណើរ និងដៃគូដឹកជញ្ជូន។',
     contactKicker: 'យើងរួចរាល់ជួយអ្នក',
     contactTitle: 'ទាក់ទងមកយើង',
     contactSub: 'មានសំណួរអំពីការធ្វើដំណើរ? ផ្ញើសារមកយើង',
@@ -260,9 +245,29 @@ const translations = {
 
 export const cityNamesKm = {
   'Phnom Penh': 'ភ្នំពេញ',
+  'Banteay Meanchey': 'បន្ទាយមានជ័យ',
   'Siem Reap': 'សៀមរាប',
   'Battambang': 'បាត់ដំបង',
+  'Kampong Chhnang': 'កំពង់ឆ្នាំង',
+  'Kampong Speu': 'កំពង់ស្ពឺ',
+  'Kampong Thom': 'កំពង់ធំ',
+  'Kandal': 'កណ្តាល',
+  'Kep': 'កែប',
+  'Koh Kong': 'កោះកុង',
+  'Kratie': 'ក្រចេះ',
+  'Mondulkiri': 'មណ្ឌលគិរី',
+  'Oddar Meanchey': 'ឧត្តរមានជ័យ',
+  'Pailin': 'ប៉ៃលិន',
+  'Preah Sihanouk': 'ព្រះសីហនុ',
+  'Preah Vihear': 'ព្រះវិហារ',
+  'Prey Veng': 'ព្រៃវែង',
+  'Pursat': 'ពោធិ៍សាត់',
+  'Ratanakiri': 'រតនគិរី',
   'Sihanoukville': 'ព្រះសីហនុ',
+  'Stung Treng': 'ស្ទឹងត្រែង',
+  'Svay Rieng': 'ស្វាយរៀង',
+  'Takeo': 'តាកែវ',
+  'Tboung Khmum': 'ត្បូងឃ្មុំ',
   'Kampot': 'កំពត',
   'Kampong Cham': 'កំពង់ចាម'
 };
@@ -305,6 +310,8 @@ function setupLanguage() {
       const text = translations[language][node.dataset.i18n];
       node.textContent = text || originalText.get(node);
     });
+    const dashboardLink = $('#dashboardLink');
+    if (dashboardLink) dashboardLink.setAttribute('aria-label', translations[language].navDashboard);
     document.dispatchEvent(new CustomEvent('languagechange', { detail: { language } }));
   };
 

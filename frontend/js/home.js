@@ -1,48 +1,8 @@
-import { $, CITIES, DESTS, assetHref, el, pageHref, ymd } from './shared.js';
-import { cityNamesKm, destinationNamesKm, destinationTextsKm, getLanguage, mountLayout } from './layout.js';
+import { $, DESTS, assetHref, el, pageHref, state } from './shared.js';
+import { destinationNamesKm, destinationTextsKm, getLanguage, mountLayout, syncAccountNavigation } from './layout.js';
 
 mountLayout();
-const from = $('#from');
-const to = $('#to');
-CITIES.forEach(city => {
-  from.append(el('option', { value: city }, city));
-  to.append(el('option', { value: city }, city));
-});
-
-const params = new URLSearchParams(location.search);
-from.value = CITIES.includes(params.get('from')) ? params.get('from') : 'Phnom Penh';
-to.value = CITIES.includes(params.get('to')) ? params.get('to') : 'Siem Reap';
-const date = $('#date');
-const today = new Date();
-date.min = ymd(today);
-const tomorrow = new Date(today);
-tomorrow.setDate(tomorrow.getDate() + 1);
-date.value = params.get('date') || ymd(tomorrow);
-const lastDate = new Date(today);
-lastDate.setDate(lastDate.getDate() + 13);
-date.max = ymd(lastDate);
-$('#swap').addEventListener('click', () => {
-  const current = from.value;
-  from.value = to.value;
-  to.value = current;
-});
-
-$('#searchForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const error = $('#searchError');
-  error.textContent = '';
-  if (from.value === to.value) {
-    error.textContent = 'Please choose two different cities.';
-    return;
-  }
-  if (!date.value) {
-    error.textContent = 'Please choose a travel date.';
-    return;
-  }
-  const query = new URLSearchParams({ from: from.value, to: to.value, date: date.value });
-  location.href = pageHref('routes.html?' + query);
-});
-
+syncAccountNavigation();
 const destinationGrid = $('#destGrid');
 const favoritesKey = 'bosona_favorite_destinations';
 
@@ -67,7 +27,13 @@ function renderDestinations() {
       class: `btn btn-secondary favorite-btn${favorites.has(destination.name) ? ' favorite-active' : ''}`,
       type: 'button',
       'aria-pressed': String(favorites.has(destination.name)),
-      onclick: () => {
+      onclick: async () => {
+        state.token = localStorage.getItem('bosona_token') || '';
+        const user = await syncAccountNavigation();
+        if (!user) {
+          location.href = pageHref('account.html');
+          return;
+        }
         const saved = getFavorites();
         if (saved.has(destination.name)) saved.delete(destination.name);
         else saved.add(destination.name);
@@ -106,13 +72,6 @@ function renderDestinations() {
 }
 
 function applyHomeLanguage() {
-  const km = getLanguage() === 'km';
-  from.querySelectorAll('option').forEach(option => {
-    option.textContent = km ? cityNamesKm[option.value] : option.value;
-  });
-  to.querySelectorAll('option').forEach(option => {
-    option.textContent = km ? cityNamesKm[option.value] : option.value;
-  });
   renderDestinations();
 }
 

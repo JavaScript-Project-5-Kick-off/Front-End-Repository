@@ -77,7 +77,6 @@ const ADMIN_SHELL_TRANSLATIONS = {
     overview: 'Overview', bookings: 'Bookings', routes: 'Routes & Schedules',
     income: 'Income & Expenses', users: 'Users', companies: 'Companies', buses: 'Buses',
     platform: 'Platform administration', back: '← Back to website',
-    search: 'Search users, buses, routes, bookings, expenses…',
     administrator: 'Platform administrator', logout: 'Log out',
     changePhoto: 'Change profile photo', photoSaved: 'Profile photo saved in this browser.',
     photoInvalid: 'Choose a JPG, PNG, or WebP image.', photoTooLarge: 'Choose an image smaller than 8 MB.',
@@ -92,7 +91,6 @@ const ADMIN_SHELL_TRANSLATIONS = {
     overview: 'ទិដ្ឋភាពទូទៅ', bookings: 'ការកក់', routes: 'ផ្លូវ និងកាលវិភាគ',
     income: 'ចំណូល និងចំណាយ', users: 'អ្នកប្រើប្រាស់', companies: 'ក្រុមហ៊ុន', buses: 'ឡានក្រុង',
     platform: 'ការគ្រប់គ្រងប្រព័ន្ធ', back: '← ត្រឡប់ទៅគេហទំព័រ',
-    search: 'ស្វែងរកអ្នកប្រើប្រាស់ ឡាន ផ្លូវ ការកក់ និងចំណាយ…',
     administrator: 'អ្នកគ្រប់គ្រងប្រព័ន្ធ', logout: 'ចាកចេញ',
     changePhoto: 'ប្តូររូបភាពប្រវត្តិរូប', photoSaved: 'បានរក្សាទុករូបភាពក្នុងកម្មវិធីរុករកនេះ។',
     photoInvalid: 'សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WebP។', photoTooLarge: 'សូមជ្រើសរើសរូបភាពតូចជាង 8 MB។',
@@ -109,11 +107,6 @@ function translateAdminShell(language) {
   document.querySelectorAll('[data-admin-language-key]').forEach(node => {
     node.textContent = dictionary[node.dataset.adminLanguageKey] || node.textContent;
   });
-  const search = $('#adminSearch');
-  if (search) {
-    search.placeholder = dictionary.search;
-    search.setAttribute('aria-label', dictionary.search);
-  }
   const avatar = $('#adminAvatarButton');
   if (avatar) {
     avatar.setAttribute('aria-label', dictionary.changePhoto);
@@ -293,25 +286,12 @@ function mountAdminShell() {
       'data-admin-language-key': 'back',
       onclick: event => {
         event.preventDefault();
-        clearSession();
         location.href = pageHref('index.html');
       }
     }, '← Back to website'),
     navigation);
 
   const savedLanguage = localStorage.getItem('bosona_language') === 'km' ? 'km' : 'en';
-  const search = el('input', {
-    id: 'adminSearch',
-    type: 'search',
-    placeholder: ADMIN_SHELL_TRANSLATIONS[savedLanguage].search,
-    'aria-label': ADMIN_SHELL_TRANSLATIONS[savedLanguage].search
-  });
-  search.addEventListener('input', () => {
-    const query = search.value.trim().toLocaleLowerCase();
-    document.querySelectorAll('.admin-feature-card, .admin-record, .admin-searchable-row').forEach(record => {
-      record.hidden = Boolean(query && !record.textContent.toLocaleLowerCase().includes(query));
-    });
-  });
 
   document.documentElement.lang = savedLanguage;
   document.body.dataset.language = savedLanguage;
@@ -346,7 +326,6 @@ function mountAdminShell() {
       el('span', { class: 'admin-account-name' }, displayName,
         el('small', { 'data-admin-language-key': 'administrator' }, 'Platform administrator'),
         avatarStatus)),
-    el('label', { class: 'admin-search' }, search),
     el('div', { class: 'admin-account' },
       languageSwitch,
       el('button', {
