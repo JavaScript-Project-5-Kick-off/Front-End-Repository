@@ -51,6 +51,12 @@ ul{list-style:none}
   .account-switch button{transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
   .account-form:not([hidden]),.customer-feature-view:not([hidden]),.company-feature-view:not([hidden]){animation:panel-fade-in var(--t-base) var(--ease) both}
   @keyframes panel-fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .payment-spinner{animation:payment-spinner-rotate 800ms linear infinite}
+  .payment-success-check{animation:payment-check-pop var(--t-base) var(--ease) both}
+  .payment-ticket-enter{animation:payment-ticket-in var(--t-base) var(--ease) both}
+  @keyframes payment-spinner-rotate{to{transform:rotate(360deg)}}
+  @keyframes payment-check-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes payment-ticket-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   select,input,textarea{transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
   .customer-trip-filter,.company-booking-filter{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
   .customer-quick-link,.company-quick-link{transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
@@ -847,6 +853,10 @@ body[data-page=admin]:not([data-admin-current]) .admin-topbar{background:#faf7f4
 .payment-methods{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .payment-info{color:#6b4423;margin:0}
 .payment-details{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.payment-progress{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;margin-top:12px;color:var(--green);font-weight:600}
+.payment-progress[hidden]{display:none}
+.payment-spinner{flex:0 0 24px;width:24px;height:24px;border:3px solid rgba(27,77,62,.18);border-top-color:var(--green);border-radius:50%}
+.payment-success-check{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--green);color:var(--gold);font-size:20px;line-height:1}
 .demo-payment-qr{width:180px;height:180px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .payment-details p{max-width:520px;color:#6b4423}
 .visual-ticket{display:grid;grid-template-columns:minmax(0,1fr) 210px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin:18px 0;text-align:left}
