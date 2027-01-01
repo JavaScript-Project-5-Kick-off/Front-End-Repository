@@ -626,7 +626,10 @@ async function handleAuthentication(form, endpoint, getPayload, errorSelector) {
 }
 
 loginTab.addEventListener('click', () => showForm('login'));
-registerTab.addEventListener('click', () => showForm('register'));
+registerTab.addEventListener('click', () => {
+  showForm('register');
+  $('#registerName').focus({ preventScroll: true });
+});
 
 loginForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -654,6 +657,8 @@ async function initAccount() {
     } else {
       await showCustomerTrips(user);
     }
+  } else if (window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints === 0) {
+    $('#loginEmail').focus({ preventScroll: true });
   }
 }
 
