@@ -4,6 +4,17 @@ import { getLanguage, mountLayout, syncAccountNavigation } from './layout.js';
 mountLayout();
 syncAccountNavigation();
 
+const contactForm = $('#contactForm');
+if (!location.hash && window.scrollY === 0) {
+  requestAnimationFrame(() => {
+    if (location.hash || window.scrollY > 0) return;
+    contactForm.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  });
+}
+
 $('#contactForm').addEventListener('submit', async event => {
   event.preventDefault();
   const note = $('#contactNote');

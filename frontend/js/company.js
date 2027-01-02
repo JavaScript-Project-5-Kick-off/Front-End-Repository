@@ -1,6 +1,8 @@
 import { $, api, clearSession, el, ensureSession, fmtDate, fmtTime, money, pageHref } from './shared.js';
+import { markLayoutReady } from './layout.js';
 
 const dashboard = $('#companyDashboard');
+markLayoutReady();
 const COMPANY_TEXT = {
   en: {
     companyWorkspace: 'Company workspace', companyDashboard: 'Company dashboard', goToAccount: 'Go to Account',
@@ -32,8 +34,7 @@ const COMPANY_TEXT = {
     pastBookings: 'Past trips', cancelledBookings: 'Cancelled', bookedAt: 'Booked',
     seatsBooked: 'Seats', noMatchingBookings: 'No bookings match this filter.',
     customerBookingsNote: 'Bookings are created by customers and appear here automatically.',
-    companyAccount: 'Company account', loading: 'Loading company dashboard…', search: 'Search buses, schedules, bookings…',
-    searchLabel: 'Search buses, schedules, and bookings', logout: 'Log out',
+    companyAccount: 'Company account', loading: 'Loading company dashboard…', logout: 'Log out',
     backToWebsite: '← Back to website', language: 'Choose language',
     switchEnglish: 'Switch to English', switchKhmer: 'Switch to Khmer',
     changePhoto: 'Change profile photo', photoSaved: 'Profile photo saved in this browser.',
@@ -77,8 +78,7 @@ const COMPANY_TEXT = {
     pastBookings: 'ការធ្វើដំណើរមុន', cancelledBookings: 'បានលុបចោល', bookedAt: 'បានកក់',
     seatsBooked: 'កៅអី', noMatchingBookings: 'មិនមានការកក់ដែលត្រូវនឹងតម្រងនេះទេ។',
     customerBookingsNote: 'ការកក់ត្រូវបានបង្កើតដោយអតិថិជន ហើយនឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ។',
-    companyAccount: 'គណនីក្រុមហ៊ុន', loading: 'កំពុងផ្ទុកផ្ទាំងគ្រប់គ្រងក្រុមហ៊ុន…', search: 'ស្វែងរកឡានក្រុង កាលវិភាគ និងការកក់…',
-    searchLabel: 'ស្វែងរកឡានក្រុង កាលវិភាគ និងការកក់', logout: 'ចាកចេញ',
+    companyAccount: 'គណនីក្រុមហ៊ុន', loading: 'កំពុងផ្ទុកផ្ទាំងគ្រប់គ្រងក្រុមហ៊ុន…', logout: 'ចាកចេញ',
     backToWebsite: '← ត្រឡប់ទៅគេហទំព័រ', language: 'ជ្រើសរើសភាសា',
     switchEnglish: 'ប្តូរទៅភាសាអង់គ្លេស', switchKhmer: 'ប្តូរទៅភាសាខ្មែរ',
     changePhoto: 'ប្តូររូបភាពប្រវត្តិរូប', photoSaved: 'បានរក្សាទុករូបភាពក្នុងកម្មវិធីរុករកនេះ។',
@@ -166,11 +166,6 @@ function applyCompanyLanguage(language) {
   if (bookingFilterGroup) bookingFilterGroup.setAttribute('aria-label', companyText('bookingHistory'));
   const navigation = dashboard.querySelector('.admin-feature-nav');
   if (navigation) navigation.setAttribute('aria-label', companyText('companyDashboard'));
-  const search = dashboard.querySelector('.admin-search input');
-  if (search) {
-    search.placeholder = companyText('search');
-    search.setAttribute('aria-label', companyText('searchLabel'));
-  }
   document.title = companyLanguage === 'km' ? 'ផ្ទាំងគ្រប់គ្រងក្រុមហ៊ុន | BoSoNa' : 'Company Dashboard | BoSoNa';
   document.dispatchEvent(new CustomEvent('languagechange', { detail: { language: companyLanguage } }));
 }
@@ -189,7 +184,7 @@ function initializeCompanyAvatar(user, initials, avatarButton, fileInput, status
     });
   };
   const setImage = image => {
-    avatarButton.replaceChildren(el('img', { src: image, alt: '' }));
+    avatarButton.replaceChildren(el('img', { src: image, alt: '', width: 40, height: 40 }));
     removeButton.hidden = false;
   };
   try {
@@ -261,7 +256,7 @@ function initializeCompanyAvatar(user, initials, avatarButton, fileInput, status
 }
 
 window.addEventListener('pageshow', event => {
-  if (event.persisted && !sessionStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
+  if (event.persisted && !localStorage.getItem('bosona_token')) location.replace(pageHref('account.html'));
 });
 
 function showMessage(messageKey) {
@@ -342,7 +337,7 @@ function nextDeparturePanel(schedule) {
 }
 
 async function loadDashboard(user) {
-  dashboard.replaceChildren(el('p', { class: 'card page-panel', 'data-company-i18n': 'loading' }, companyText('loading')));
+  dashboard.replaceChildren(el('p', { class: 'card page-panel loading-state', 'aria-busy': 'true', 'data-company-i18n': 'loading' }, companyText('loading')));
   try {
     const [buses, routes, schedules, bookings] = await Promise.all([
       api('/api/buses'),
@@ -360,7 +355,7 @@ async function loadDashboard(user) {
         return Number.isFinite(departure) && departure >= now;
       })
       .sort((a, b) => Date.parse(String(a.departAt).replace(' ', 'T')) - Date.parse(String(b.departAt).replace(' ', 'T')))[0];
-    const busRows = companyBuses.map(bus => el('article', { class: 'company-data-row company-searchable-row' },
+    const busRows = companyBuses.map(bus => el('article', { class: 'company-data-row' },
       el('div', {},
         el('strong', {}, bus.name),
         el('span', { class: 'company-data-meta' },
@@ -455,7 +450,7 @@ async function loadDashboard(user) {
       scheduleForm = el('p', { class: 'company-empty', 'data-company-i18n': emptyKey }, companyText(emptyKey));
     }
 
-    const scheduleRows = companySchedules.map(schedule => el('article', { class: 'company-data-row company-searchable-row' },
+    const scheduleRows = companySchedules.map(schedule => el('article', { class: 'company-data-row' },
       el('div', {},
         el('strong', {}, cityText(schedule.origin), ' → ', cityText(schedule.destination)),
         el('span', { class: 'company-data-meta' }, schedule.busName, ' · ', dateText(schedule.departAt),
@@ -467,7 +462,7 @@ async function loadDashboard(user) {
         ? 'cancelled'
         : Number.isFinite(departure) && departure >= now ? 'upcoming' : 'past';
       return el('article', {
-        class: 'company-data-row company-searchable-row',
+        class: 'company-data-row',
         'data-booking-category': category
       },
       el('div', {},
@@ -486,7 +481,6 @@ async function loadDashboard(user) {
     const bookingFilterKeys = ['allBookings', 'upcomingBookings', 'pastBookings', 'cancelledBookings'];
     const bookingCategories = ['all', 'upcoming', 'past', 'cancelled'];
     const bookingList = el('div', { class: 'company-record-list company-booking-list' }, ...bookingRows);
-    let bookingSearchQuery = '';
     const bookingEmpty = el('p', {
       class: 'company-empty',
       'data-company-i18n': bookings.length ? 'noMatchingBookings' : 'noBookings',
@@ -519,10 +513,8 @@ async function loadDashboard(user) {
         let visibleCount = 0;
         bookingRows.forEach(row => {
           const matchesCategory = category === 'all' || row.dataset.bookingCategory === category;
-          const matchesSearch = !bookingSearchQuery || row.textContent.toLocaleLowerCase().includes(bookingSearchQuery);
-          const visible = matchesCategory && matchesSearch;
-          row.hidden = !visible;
-          if (visible) visibleCount++;
+          row.hidden = !matchesCategory;
+          if (!row.hidden) visibleCount++;
         });
         bookingEmpty.hidden = visibleCount > 0;
         bookingEmpty.dataset.companyI18n = bookings.length ? 'noMatchingBookings' : 'noBookings';
@@ -603,34 +595,10 @@ async function loadDashboard(user) {
       'data-company-i18n': 'backToWebsite',
       onclick: event => {
         event.preventDefault();
-        clearSession();
         location.href = pageHref('index.html');
       }
     }, companyText('backToWebsite'));
     const sidebar = el('aside', { class: 'admin-sidebar company-sidebar' }, backToWebsite, navigation);
-
-    const search = el('input', {
-      type: 'search',
-      placeholder: companyText('search'),
-      'aria-label': companyText('searchLabel'),
-      'data-company-placeholder': 'search'
-    });
-    search.addEventListener('input', () => {
-      const query = search.value.trim().toLocaleLowerCase();
-      bookingSearchQuery = query;
-      dashboard.querySelectorAll('.company-searchable-row').forEach(row => {
-        const matchesSearch = !query || row.textContent.toLocaleLowerCase().includes(query);
-        const matchesCategory = !row.hasAttribute('data-booking-category') ||
-          activeBookingFilter === 'all' || row.dataset.bookingCategory === activeBookingFilter;
-        row.hidden = !matchesSearch || !matchesCategory;
-      });
-      if (bookingRows.length) {
-        const visibleBookings = bookingRows.some(row => !row.hidden);
-        bookingEmpty.hidden = visibleBookings;
-        bookingEmpty.dataset.companyI18n = bookings.length ? 'noMatchingBookings' : 'noBookings';
-        bookingEmpty.textContent = companyText(bookingEmpty.dataset.companyI18n);
-      }
-    });
 
     function activateFeature(featureId) {
       const activeId = views.has(featureId) ? featureId : 'overview';
@@ -743,7 +711,6 @@ async function loadDashboard(user) {
         el('span', { class: 'admin-account-name' }, user.name,
           el('small', { 'data-company-i18n': 'companyAccount' }, companyText('companyAccount')),
           avatarStatus)),
-      el('label', { class: 'admin-search' }, search),
       el('div', { class: 'admin-account' }, languageSwitch, logout));
     const workspace = el('main', { class: 'admin-workspace company-workspace' }, topbar, ...views.values());
 

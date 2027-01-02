@@ -14,7 +14,7 @@ const registerTab = $('#registerTab');
 const CUSTOMER_TEXT = {
   en: {
     workspace: 'Customer workspace', overview: 'Overview', myTrips: 'My trips', profile: 'My profile',
-    welcome: 'Welcome, customer!',
+    welcome: 'Welcome, {name}!',
     overviewTitle: 'Your travel dashboard', overviewDescription: 'Keep track of your bookings and upcoming journeys.',
     upcomingTrips: 'Upcoming trips', totalBookings: 'Total bookings', completedTrips: 'Completed trips',
     tripActivity: 'Trip activity', nextTrip: 'Your next trip', noUpcoming: 'You have no upcoming trips.',
@@ -30,8 +30,7 @@ const CUSTOMER_TEXT = {
     accountDetails: 'Account details', fullName: 'Full name', email: 'Email',
     customerAccount: 'Customer account', support: 'Need help?', contactSupport: 'Contact BoSoNa support',
     browseRoutes: 'Browse routes', logout: 'Log out', backToWebsite: '← Back to website',
-    search: 'Search trips, routes, or booking codes…',
-    searchLabel: 'Search your bookings by route or booking code', language: 'Choose language',
+    language: 'Choose language',
     switchEnglish: 'Switch to English', switchKhmer: 'Switch to Khmer',
     changePhoto: 'Change profile photo', photoSaved: 'Profile photo saved in this browser.',
     photoInvalid: 'Choose a JPG, PNG, or WebP image.', photoTooLarge: 'Choose an image smaller than 8 MB.',
@@ -46,7 +45,7 @@ const CUSTOMER_TEXT = {
   },
   km: {
     workspace: 'កន្លែងធ្វើការរបស់អតិថិជន', overview: 'ទិដ្ឋភាពទូទៅ', myTrips: 'ការធ្វើដំណើររបស់ខ្ញុំ', profile: 'ប្រវត្តិរូបរបស់ខ្ញុំ',
-    welcome: 'សូមស្វាគមន៍ អតិថិជន!',
+    welcome: 'សូមស្វាគមន៍ {name}!',
     overviewTitle: 'ផ្ទាំងគ្រប់គ្រងការធ្វើដំណើរ', overviewDescription: 'តាមដានការកក់ និងដំណើរខាងមុខរបស់អ្នក។',
     upcomingTrips: 'ដំណើរខាងមុខ', totalBookings: 'ការកក់សរុប', completedTrips: 'ដំណើរដែលបានបញ្ចប់',
     tripActivity: 'សកម្មភាពធ្វើដំណើរ', nextTrip: 'ដំណើរបន្ទាប់របស់អ្នក', noUpcoming: 'អ្នកមិនមានដំណើរខាងមុខទេ។',
@@ -62,8 +61,7 @@ const CUSTOMER_TEXT = {
     accountDetails: 'ព័ត៌មានគណនី', fullName: 'ឈ្មោះពេញ', email: 'អ៊ីមែល',
     customerAccount: 'គណនីអតិថិជន', support: 'ត្រូវការជំនួយ?', contactSupport: 'ទាក់ទងជំនួយ BoSoNa',
     browseRoutes: 'មើលផ្លូវធ្វើដំណើរ', logout: 'ចាកចេញ', backToWebsite: '← ត្រឡប់ទៅគេហទំព័រ',
-    search: 'ស្វែងរកដំណើរ ផ្លូវ ឬលេខកូដកក់…',
-    searchLabel: 'ស្វែងរកការកក់តាមផ្លូវ ឬលេខកូដកក់', language: 'ជ្រើសរើសភាសា',
+    language: 'ជ្រើសរើសភាសា',
     switchEnglish: 'ប្តូរទៅភាសាអង់គ្លេស', switchKhmer: 'ប្តូរទៅភាសាខ្មែរ',
     changePhoto: 'ប្តូររូបភាពប្រវត្តិរូប', photoSaved: 'បានរក្សាទុករូបភាពក្នុងកម្មវិធីរុករកនេះ។',
     photoInvalid: 'សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WebP។', photoTooLarge: 'សូមជ្រើសរើសរូបភាពតូចជាង 8 MB។',
@@ -84,6 +82,10 @@ const CUSTOMER_CITIES_KM = {
 };
 let customerLanguage = getLanguage() === 'km' ? 'km' : 'en';
 const customerText = key => CUSTOMER_TEXT[customerLanguage][key] || CUSTOMER_TEXT.en[key] || key;
+const customerWelcomeText = name => customerText('welcome').replace(
+  '{name}',
+  String(name || '').trim() || (customerLanguage === 'km' ? 'អតិថិជន' : 'customer')
+);
 const cityName = name => customerLanguage === 'km' ? (CUSTOMER_CITIES_KM[name] || name) : name;
 const tripDate = value => {
   const date = new Date(String(value).replace(' ', 'T'));
@@ -123,6 +125,9 @@ function applyCustomerLanguage(language) {
   customerAccount.querySelectorAll('[data-customer-i18n]').forEach(node => {
     node.textContent = customerText(node.dataset.customerI18n);
   });
+  customerAccount.querySelectorAll('[data-customer-welcome]').forEach(node => {
+    node.textContent = customerWelcomeText(node.dataset.customerWelcome);
+  });
   customerAccount.querySelectorAll('[data-customer-city]').forEach(node => {
     node.textContent = cityName(node.dataset.customerCity);
   });
@@ -138,11 +143,6 @@ function applyCustomerLanguage(language) {
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute('aria-label', customerText(button.dataset.language === 'km' ? 'switchKhmer' : 'switchEnglish'));
   });
-  const search = customerAccount.querySelector('.admin-search input');
-  if (search) {
-    search.placeholder = customerText('search');
-    search.setAttribute('aria-label', customerText('searchLabel'));
-  }
   const languageGroup = customerAccount.querySelector('.admin-language-switch');
   if (languageGroup) languageGroup.setAttribute('aria-label', customerText('language'));
   const avatarButton = customerAccount.querySelector('.customer-avatar-button');
@@ -169,7 +169,7 @@ function initializeCustomerAvatar(user, initials, avatarButton, fileInput, statu
     });
   };
   const setImage = image => {
-    avatarButton.replaceChildren(el('img', { src: image, alt: '' }));
+    avatarButton.replaceChildren(el('img', { src: image, alt: '', width: 40, height: 40 }));
     removeButton.hidden = false;
   };
   try {
@@ -249,12 +249,12 @@ function metricCard(label, value, note, icon) {
     el('span', { class: 'overview-stat-note', 'data-customer-i18n': note }, customerText(note)));
 }
 
-function featureHeading(eyebrow, title, description) {
+function featureHeading(eyebrow, title, description, userName = '') {
   return el('header', { class: 'customer-feature-heading' },
     el('span', { class: 'overview-eyebrow', 'data-customer-i18n': eyebrow }, customerText(eyebrow)),
     el('h1', { 'data-customer-i18n': title }, customerText(title)),
     description === 'welcome'
-      ? el('p', { 'data-customer-i18n': 'welcome' }, customerText('welcome'))
+      ? el('p', { 'data-customer-i18n': 'welcome', 'data-customer-welcome': userName }, customerWelcomeText(userName))
       : el('p', { 'data-customer-i18n': description }, customerText(description)));
 }
 
@@ -297,7 +297,7 @@ function buildTripRow(booking, category, user) {
     el('summary', { 'data-customer-i18n': 'viewTicket' }, customerText('viewTicket')),
     createTicketCard({ ...booking, name: user.name }, () => showCustomerTrips(user)));
   return el('article', {
-    class: 'customer-trip-card customer-searchable-row',
+    class: 'customer-trip-card',
     'data-trip-category': category
   },
   el('div', { class: 'customer-trip-main' },
@@ -334,7 +334,7 @@ function showDashboardError(error, user) {
 async function showCustomerTrips(user) {
   customerAccount.hidden = false;
   customerAccount.className = 'customer-dashboard-root';
-  customerAccount.replaceChildren(el('p', { class: 'card page-panel customer-loading' }, customerText('loading')));
+  customerAccount.replaceChildren(el('p', { class: 'card page-panel customer-loading loading-state', 'aria-busy': 'true' }, customerText('loading')));
   try {
     const bookings = await api('/api/bookings/my');
     const now = Date.now();
@@ -349,8 +349,6 @@ async function showCustomerTrips(user) {
     const pastCount = records.filter(record => record.category === 'past').length;
     const tripRows = records.map(record => buildTripRow(record.booking, record.category, user));
     let activeFilter = 'all';
-    let searchQuery = '';
-
     const filters = el('div', { class: 'customer-trip-filters', role: 'group', 'aria-label': customerText('bookingHistory') });
     const filterKeys = ['all', 'upcoming', 'past', 'cancelled'];
     const filterButtons = filterKeys.map(key => {
@@ -383,8 +381,7 @@ async function showCustomerTrips(user) {
       let visible = 0;
       tripRows.forEach(row => {
         const categoryMatches = activeFilter === 'all' || row.dataset.tripCategory === activeFilter;
-        const searchMatches = !searchQuery || row.textContent.toLocaleLowerCase().includes(searchQuery);
-        row.hidden = !categoryMatches || !searchMatches;
+        row.hidden = !categoryMatches;
         if (!row.hidden) visible++;
       });
       noTrips.hidden = visible > 0;
@@ -410,7 +407,7 @@ async function showCustomerTrips(user) {
 
     const views = new Map([
       ['overview', el('section', { class: 'customer-feature-view customer-overview' },
-        featureHeading('workspace', 'overviewTitle', 'welcome'),
+        featureHeading('workspace', 'overviewTitle', 'welcome', user.name || ''),
         el('div', { class: 'overview-stats customer-stats' },
           metricCard('upcomingTrips', upcoming.length, 'upcomingTrips', '↗'),
           metricCard('totalBookings', bookings.length, 'bookingHistory', '▤'),
@@ -473,15 +470,6 @@ async function showCustomerTrips(user) {
     }, customerText('backToWebsite'));
     const sidebar = el('aside', { class: 'admin-sidebar customer-sidebar' }, backLink, navigation);
 
-    const searchInput = el('input', {
-      type: 'search',
-      placeholder: customerText('search'),
-      'aria-label': customerText('searchLabel')
-    });
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value.trim().toLocaleLowerCase();
-      updateTripRows();
-    });
     const languageButtons = [
       el('button', { class: 'admin-language-option', type: 'button', 'data-language': 'en', 'aria-pressed': 'false' }, 'EN'),
       el('button', { class: 'admin-language-option', type: 'button', 'data-language': 'km', 'aria-pressed': 'false' }, 'ខ្មែរ')
@@ -551,7 +539,6 @@ async function showCustomerTrips(user) {
         el('span', { class: 'admin-account-name' }, user.name,
           el('small', { 'data-customer-i18n': 'customerAccount' }, customerText('customerAccount')),
           avatarStatus)),
-      el('label', { class: 'admin-search' }, searchInput),
       el('div', { class: 'admin-account' }, languageSwitch, logout));
 
     customerAccount.className = 'admin-shell customer-shell customer-dashboard-root';
@@ -598,11 +585,11 @@ async function handleAuthentication(form, endpoint, getPayload, errorSelector) {
   button.disabled = true;
   try {
     await detectLive();
-    if (!state.live) throw new Error('The booking server is not connected. Please start the API and try again.');
+    if (!state.live) throw new Error('Login and registration require a running API. Set API_BASE in js/config.js to connect it.');
     const result = await api(endpoint, { method: 'POST', body: JSON.stringify(getPayload()) });
     state.token = result.token;
     state.user = result.user;
-    sessionStorage.setItem('bosona_token', state.token);
+    localStorage.setItem('bosona_token', state.token);
     await syncAccountNavigation();
     const destination = dashboardPath(result.user);
     if (destination) {
@@ -619,7 +606,10 @@ async function handleAuthentication(form, endpoint, getPayload, errorSelector) {
 }
 
 loginTab.addEventListener('click', () => showForm('login'));
-registerTab.addEventListener('click', () => showForm('register'));
+registerTab.addEventListener('click', () => {
+  showForm('register');
+  $('#registerName').focus({ preventScroll: true });
+});
 
 loginForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -647,6 +637,21 @@ async function initAccount() {
     } else {
       await showCustomerTrips(user);
     }
+  } else if (!location.hash && window.scrollY === 0) {
+    requestAnimationFrame(() => {
+      if (location.hash || window.scrollY > 0) return;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const shouldFocus = window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints === 0;
+      const focusLoginEmail = () => {
+        $('#loginEmail').focus({ preventScroll: true });
+      };
+      if (shouldFocus && behavior === 'smooth' && 'onscrollend' in document) {
+        document.addEventListener('scrollend', focusLoginEmail, { once: true });
+      } else if (shouldFocus) {
+        focusLoginEmail();
+      }
+      forms.scrollIntoView({ behavior, block: 'start' });
+    });
   }
 }
 

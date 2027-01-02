@@ -1,5 +1,33 @@
 export const CITIES = ['Phnom Penh', 'Siem Reap', 'Battambang', 'Sihanoukville', 'Kampot', 'Kampong Cham'];
 
+export const PROVINCES = [
+  { name: 'Phnom Penh', value: 'Phnom Penh' },
+  { name: 'Banteay Meanchey', value: 'Banteay Meanchey' },
+  { name: 'Battambang', value: 'Battambang' },
+  { name: 'Kampong Cham', value: 'Kampong Cham' },
+  { name: 'Kampong Chhnang', value: 'Kampong Chhnang' },
+  { name: 'Kampong Speu', value: 'Kampong Speu' },
+  { name: 'Kampong Thom', value: 'Kampong Thom' },
+  { name: 'Kampot', value: 'Kampot' },
+  { name: 'Kandal', value: 'Kandal' },
+  { name: 'Kep', value: 'Kep' },
+  { name: 'Koh Kong', value: 'Koh Kong' },
+  { name: 'Kratie', value: 'Kratie' },
+  { name: 'Mondulkiri', value: 'Mondulkiri' },
+  { name: 'Oddar Meanchey', value: 'Oddar Meanchey' },
+  { name: 'Pailin', value: 'Pailin' },
+  { name: 'Preah Sihanouk', value: 'Sihanoukville' },
+  { name: 'Preah Vihear', value: 'Preah Vihear' },
+  { name: 'Prey Veng', value: 'Prey Veng' },
+  { name: 'Pursat', value: 'Pursat' },
+  { name: 'Ratanakiri', value: 'Ratanakiri' },
+  { name: 'Siem Reap', value: 'Siem Reap' },
+  { name: 'Stung Treng', value: 'Stung Treng' },
+  { name: 'Svay Rieng', value: 'Svay Rieng' },
+  { name: 'Takeo', value: 'Takeo' },
+  { name: 'Tboung Khmum', value: 'Tboung Khmum' }
+];
+
 export const DESTS = [
   { name: 'Phnom Penh', img: 'phnom-penh.png', c1: '#1B4D3E', c2: '#D4A574', text: 'The capital: riverside walks, the Royal Palace, markets and the best food in the country.' },
   { name: 'Siem Reap', img: 'siem-reap.png', c1: '#6B4423', c2: '#D4A574', text: 'Gateway to Angkor Wat and the temples of Angkor, a world-famous sunrise.' },
@@ -24,11 +52,12 @@ const ROUTES = [
 
 export const state = {
   live: false,
-  token: sessionStorage.getItem('bosona_token') || '',
+  token: localStorage.getItem('bosona_token') || '',
   user: null
 };
 
-const API = (window.BOSONA_CONFIG && window.BOSONA_CONFIG.API_BASE) || 'http://localhost:3000';
+const configuredApi = window.BOSONA_CONFIG && window.BOSONA_CONFIG.API_BASE;
+const API = typeof configuredApi === 'string' ? configuredApi.trim().replace(/\/+$/, '') : '';
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -59,6 +88,7 @@ export const duration = (start, end) => {
 };
 
 export async function api(path, options = {}) {
+  if (!API) throw new Error('The BoSoNa API is not configured. Set API_BASE in js/config.js to enable live features.');
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (state.token) headers.Authorization = 'Bearer ' + state.token;
   const response = await fetch(API + path, { ...options, headers });
@@ -68,6 +98,10 @@ export async function api(path, options = {}) {
 }
 
 export async function detectLive() {
+  if (!API) {
+    state.live = false;
+    return false;
+  }
   try {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 2500);
@@ -166,13 +200,16 @@ export async function ensureSession() {
   if (!state.token) return null;
   try {
     if (!state.live) await detectLive();
-    if (!state.live) return null;
+    if (!state.live) {
+      clearSession();
+      return null;
+    }
     state.user = (await api('/api/auth/me')).user;
     return state.user;
   } catch {
     state.token = '';
     state.user = null;
-    sessionStorage.removeItem('bosona_token');
+    localStorage.removeItem('bosona_token');
     return null;
   }
 }
@@ -180,5 +217,5 @@ export async function ensureSession() {
 export function clearSession() {
   state.token = '';
   state.user = null;
-  sessionStorage.removeItem('bosona_token');
+  localStorage.removeItem('bosona_token');
 }

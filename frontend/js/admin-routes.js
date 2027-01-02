@@ -208,7 +208,7 @@ async function loadRoutesAndSchedules() {
       await runAdminAction(() => api(`/api/routes/${route.id}`, { method: 'DELETE' }), loadRoutesAndSchedules);
     });
     deleteButton.classList.add('admin-table-delete');
-    return el('tr', { class: 'admin-searchable-row' },
+    return el('tr', {},
       el('td', { class: 'admin-table-route-cell' }, adminRoutePair(city(route.origin), city(route.destination))),
       el('td', {}, el('span', { class: 'admin-table-value' },
         `${route.durationMinutes} ${text('min', schedulePageTranslation.min)}`)),
@@ -239,7 +239,7 @@ async function loadRoutesAndSchedules() {
       await runAdminAction(() => api(`/api/schedules/${schedule.id}`, { method: 'DELETE' }), loadRoutesAndSchedules);
     });
     deleteButton.classList.add('admin-table-delete');
-    return el('tr', { class: 'admin-searchable-row' },
+    return el('tr', {},
       el('td', { class: 'admin-table-primary' },
         el('strong', {}, schedule.company),
         el('small', {}, schedule.busName || schedule.busType || text('Bus', schedulePageTranslation.bus))),

@@ -1,2 +1,2 @@
-// Where the BoSoNa API runs. Change this when the backend is hosted (for example https://api.your-domain.example).
-window.BOSONA_CONFIG = { API_BASE: 'http://localhost:3000' };
+// Leave empty for frontend-only sample mode. Set this to the backend URL to enable live features.
+window.BOSONA_CONFIG = { API_BASE: '' };

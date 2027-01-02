@@ -2,6 +2,10 @@ import { $, api, assetHref, detectLive, el, fmtDate, fmtTime, loadTrips, money, 
 import { mountLayout, syncAccountNavigation } from './layout.js';
 import { createVisualTicket } from './tickets.js';
 
+const PAYMENT_DELAY_MS = 2000;
+const REDUCED_MOTION_PAYMENT_DELAY_MS = 500;
+const PAYMENT_SUCCESS_MS = 800;
+
 mountLayout();
 syncAccountNavigation();
 const query = new URLSearchParams(location.search);
@@ -58,7 +62,7 @@ function renderSeats() {
   continueButton.addEventListener('click', () => renderPassengerForm([...chosen].sort((a, b) => a - b)));
   content.replaceChildren(
     tripHeader(),
-    el('section', { class: 'card page-panel' },
+    el('section', { id: 'seatSelection', class: 'card page-panel' },
       el('h2', {}, 'Choose your seats'),
       el('div', { class: 'legend' },
         el('span', {}, el('i', { style: 'background:#dcefe5' }), 'Free'),
@@ -69,6 +73,19 @@ function renderSeats() {
       el('div', { class: 'summary' }, el('div', {}, 'Total: ', total), continueButton))
   );
   update();
+}
+
+function scrollToSeatSelectionOnOpen() {
+  if (location.hash || window.scrollY > 0) return;
+  requestAnimationFrame(() => {
+    if (location.hash || window.scrollY > 0) return;
+    const selection = $('#seatSelection');
+    if (!selection) return;
+    selection.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  });
 }
 
 function renderPassengerForm(seats) {
@@ -124,17 +141,26 @@ function renderPassengerForm(seats) {
 
 function renderPayment(result, passenger) {
   const methods = ['ABA', 'ACLEDA', 'Wing', 'Cash at the bus station'];
+  const simulatePaymentText = 'Simulate payment and show ticket';
   const info = el('p', {
     class: 'payment-info',
     role: 'status'
   }, 'Choose ABA, ACLEDA, or Wing to view a demo QR. It is not connected to a bank and cannot accept payment.');
   const paymentDetails = el('div', { class: 'payment-details' });
+  const progress = el('div', {
+    class: 'payment-progress',
+    role: 'status',
+    'aria-live': 'polite',
+    hidden: true
+  });
   const completeButton = el('button', {
     class: 'btn btn-primary',
     type: 'button',
-    disabled: true,
-    onclick: () => renderConfirmation(result, passenger)
-  }, 'Simulate payment and show ticket');
+    disabled: true
+  }, simulatePaymentText);
+  let isProcessing = false;
+  let ticketShown = false;
+
   const buttons = methods.map(method => el('button', {
     class: 'btn btn-secondary payment-method',
     type: 'button',
@@ -157,6 +183,8 @@ function renderPayment(result, passenger) {
           el('img', {
             class: 'demo-payment-qr',
             src: assetHref('img/demo-payment-qr.svg'),
+            width: 180,
+            height: 180,
             alt: 'Demo QR code. Scanning it displays a not-a-payment message.'
           }),
           el('p', {}, 'Demo QR only — scanning shows “BOSONA DEMO ONLY - NOT A PAYMENT.” It is not a bank payment code.')
@@ -166,6 +194,56 @@ function renderPayment(result, passenger) {
     }
   }, method));
 
+  const resetProcessing = () => {
+    if (!isProcessing || ticketShown) return;
+    isProcessing = false;
+    progress.hidden = true;
+    progress.className = 'payment-progress';
+    progress.replaceChildren();
+    completeButton.textContent = simulatePaymentText;
+    completeButton.disabled = !buttons.some(button => button.getAttribute('aria-pressed') === 'true');
+    buttons.forEach(button => {
+      button.disabled = false;
+    });
+  };
+  const resetOnPageShow = event => {
+    if (event.persisted) resetProcessing();
+  };
+  window.addEventListener('pageshow', resetOnPageShow);
+
+  completeButton.addEventListener('click', async () => {
+    if (isProcessing || ticketShown) return;
+    isProcessing = true;
+    buttons.forEach(button => {
+      button.disabled = true;
+    });
+    completeButton.disabled = true;
+    const isKhmer = document.documentElement.lang === 'km';
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    progress.className = 'payment-progress is-processing';
+    progress.replaceChildren(
+      el('span', { class: 'payment-spinner', 'aria-hidden': 'true' }),
+      el('span', {}, isKhmer ? 'កំពុងដំណើរការការទូទាត់របស់អ្នក...' : 'Processing your payment...')
+    );
+    progress.hidden = false;
+    completeButton.textContent = isKhmer ? 'កំពុងដំណើរការ...' : 'Processing...';
+
+    if (!await waitForPaymentDelay(reducedMotion ? REDUCED_MOTION_PAYMENT_DELAY_MS : PAYMENT_DELAY_MS)) return;
+
+    progress.className = 'payment-progress is-success';
+    progress.replaceChildren(
+      el('span', { class: 'payment-success-check', 'aria-hidden': 'true' }, '✓'),
+      el('span', {}, isKhmer ? 'ការទូទាត់បានជោគជ័យ' : 'Payment successful')
+    );
+    if (!await waitForPaymentDelay(PAYMENT_SUCCESS_MS)) return;
+
+    if (!isProcessing || ticketShown) return;
+    ticketShown = true;
+    isProcessing = false;
+    window.removeEventListener('pageshow', resetOnPageShow);
+    renderConfirmation(result, passenger);
+  });
+
   content.replaceChildren(
     tripHeader(),
     el('section', { class: 'card page-panel payment-panel' },
@@ -174,8 +252,23 @@ function renderPayment(result, passenger) {
       el('div', { class: 'payment-methods' }, ...buttons),
       info,
       paymentDetails,
+      progress,
       el('div', { class: 'actions' }, completeButton))
   );
+}
+
+function waitForPaymentDelay(delayMs) {
+  return new Promise(resolve => {
+    let timeoutId;
+    const finish = completed => {
+      window.removeEventListener('pagehide', handlePageHide);
+      clearTimeout(timeoutId);
+      resolve(completed);
+    };
+    const handlePageHide = () => finish(false);
+    timeoutId = window.setTimeout(() => finish(true), delayMs);
+    window.addEventListener('pagehide', handlePageHide, { once: true });
+  });
 }
 
 function renderConfirmation(result, passenger) {
@@ -192,7 +285,7 @@ function renderConfirmation(result, passenger) {
     totalPrice: result.totalPrice
   };
   content.replaceChildren(
-    el('section', { class: 'card page-panel done' },
+    el('section', { class: 'card page-panel done payment-ticket-enter' },
       el('div', { class: 'check' }, '✓'),
       el('h2', {}, 'Demo payment complete'),
       el('p', { class: 'sub' }, 'Your visual e-ticket is ready below. No download is required.'),
@@ -223,6 +316,7 @@ async function init() {
     }
     taken = state.live ? new Set((await api(`/api/trips/${trip.id}/seats`)).taken) : sampleTaken(trip);
     renderSeats();
+    scrollToSeatSelectionOnOpen();
   } catch (error) {
     showError(error.message);
   }

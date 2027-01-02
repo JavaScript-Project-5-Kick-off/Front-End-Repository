@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="layout-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,14 +21,7 @@
         <p class="eyebrow reveal" data-i18n="travelSimple">Travel Made Simple.</p>
         <h1 class="reveal" data-i18n="journeyStarts">Your Journey Starts Here.</h1>
         <p class="hero-sub reveal" data-i18n="heroSub">Travel across Cambodia with convenient bus booking, comfortable journeys, and easy online ticket management.</p>
-        <form class="search card reveal" id="searchForm" aria-label="Search buses">
-          <div class="field"><label for="from" data-i18n="departureCity">Departure City</label><select id="from" required></select></div>
-          <button type="button" class="swap" id="swap" aria-label="Swap cities" title="Swap cities">⇄</button>
-          <div class="field"><label for="to" data-i18n="destinationCity">Destination City</label><select id="to" required></select></div>
-          <div class="field"><label for="date" data-i18n="travelDate">Travel Date</label><input type="date" id="date" required></div>
-          <button type="submit" class="btn btn-gold search-btn" data-i18n="searchBuses">Search Buses</button>
-        </form>
-        <p class="form-error" id="searchError" role="alert"></p>
+        <a class="btn btn-gold search-btn reveal" href="pages/routes.html" data-i18n="getStarted">Get Started</a>
       </div>
     </section>
 

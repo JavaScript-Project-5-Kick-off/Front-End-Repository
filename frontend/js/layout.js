@@ -3,7 +3,7 @@ import { $, DESTS, assetHref, clearSession, el, ensureSession, pageHref } from '
 const header = `<header class="nav" id="top">
   <div class="container nav-inner">
     <a href="${pageHref('index.html')}" class="brand" aria-label="BoSoNa home">
-      <span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt=""></span>
+      <span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt="" width="37" height="20"></span>
       <span class="brand-name">BoSoNa</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -16,8 +16,11 @@ const header = `<header class="nav" id="top">
         <button type="button" data-language="en" aria-label="Switch to English">EN</button>
         <button type="button" data-language="km" aria-label="Switch to Khmer">ខ្មែរ</button>
       </div>
+      <a data-nav="dashboard" class="btn btn-ghost nav-cta nav-profile-link" id="dashboardLink" href="${pageHref('account.html')}" hidden>
+        <span class="nav-profile-avatar" id="dashboardAvatar" aria-hidden="true"></span>
+        <span class="nav-profile-label" data-i18n="navDashboard">My Dashboard</span>
+      </a>
       <a data-nav="account" class="btn btn-ghost nav-cta" id="accountLink" href="${pageHref('account.html')}" data-i18n="navLogin">Login</a>
-      <a data-nav="dashboard" class="btn btn-gold nav-cta" id="dashboardLink" href="${pageHref('account.html')}" data-i18n="dashboard" hidden>Dashboard</a>
     </nav>
   </div>
 </header>`;
@@ -25,7 +28,7 @@ const header = `<header class="nav" id="top">
 const footer = `<footer class="footer">
   <div class="container footer-grid">
     <div>
-      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt=""></span><span class="brand-name">BoSoNa</span></a>
+      <a href="${pageHref('index.html')}" class="brand"><span class="logo-badge"><img class="logo" src="${assetHref('img/logo.png')}" alt="" width="37" height="20"></span><span class="brand-name">BoSoNa</span></a>
       <p class="muted" data-i18n="footerText">Travel Made Simple. Bus ticket booking for journeys across Cambodia.</p>
       <div class="social social-light" aria-label="Social media">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
@@ -33,6 +36,7 @@ const footer = `<footer class="footer">
         <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg></a>
       </div>
     </div>
+    <div><h4 data-i18n="quickLinks">Quick Links</h4><ul><li><a href="${pageHref('index.html')}" data-i18n="navHome">Home</a></li><li><a href="${pageHref('routes.html')}" data-i18n="navBook">Book Me</a></li><li><a href="${pageHref('account.html')}" data-i18n="accountTitle">Account</a></li><li><a href="${pageHref('about.html')}" data-i18n="navAbout">About Us</a></li><li><a href="${pageHref('contact.html')}" data-i18n="navContact">Contact</a></li></ul></div>
     <div><h4>Popular Destinations</h4><ul id="footerDestinations"></ul></div>
     <div><h4>Contact</h4><ul class="muted"><li>hello@bosona.test</li><li>+855 12 345 678</li><li>Phnom Penh, Cambodia</li></ul></div>
   </div>
@@ -51,13 +55,37 @@ export function mountLayout() {
 
   const toggle = $('#navToggle');
   const links = $('#navLinks');
+  const updateMenuLabel = expanded => {
+    const language = getLanguage();
+    toggle.setAttribute('aria-label', language === 'km'
+      ? (expanded ? 'បិទម៉ឺនុយ' : 'បើកម៉ឺនុយ')
+      : (expanded ? 'Close menu' : 'Open menu'));
+  };
+  updateMenuLabel(false);
   toggle.addEventListener('click', () => {
     const expanded = links.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(expanded));
+    updateMenuLabel(expanded);
+  });
+  document.addEventListener('languagechange', () => updateMenuLabel(links.classList.contains('open')));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && links.classList.contains('open')) {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      updateMenuLabel(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!links.classList.contains('open') || links.contains(event.target) || toggle.contains(event.target)) return;
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    updateMenuLabel(false);
   });
   links.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
     links.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
+    updateMenuLabel(false);
   }));
 
   const destinationList = $('#footerDestinations');
@@ -65,11 +93,18 @@ export function mountLayout() {
     el('li', {}, el('a', { href: pageHref(`routes.html?to=${encodeURIComponent(destination.name)}`) }, destination.name))
   ));
   setupReveal();
+  markLayoutReady();
+}
+
+export function markLayoutReady() {
+  setupImageMotion();
+  document.documentElement.classList.add('layout-ready');
 }
 
 export async function syncAccountNavigation() {
   const user = await ensureSession();
   const accountLink = $('#accountLink');
+  const dashboardLink = $('#dashboardLink');
   if (accountLink) {
     accountLink.href = pageHref('account.html');
     const key = user ? 'navLogout' : 'navLogin';
@@ -81,11 +116,31 @@ export async function syncAccountNavigation() {
       location.href = pageHref('account.html');
     } : null;
   }
+  if (dashboardLink) {
+    dashboardLink.hidden = !user;
+    dashboardLink.setAttribute('aria-label', translations[getLanguage()].navDashboard);
+    if (user) {
+      const dashboardPages = { customer: 'account.html', company: 'company.html', admin: 'admin.html' };
+      dashboardLink.href = pageHref(dashboardPages[user.role] || 'account.html');
+      const name = String(user.name || '').trim();
+      const initial = name.charAt(0).toLocaleUpperCase() || String(user.role || 'U').charAt(0).toLocaleUpperCase();
+      const avatar = $('#dashboardAvatar');
+      if (avatar) {
+        const savedAvatar = localStorage.getItem(`bosona_customer_avatar_${user.id}`);
+        dashboardLink.classList.toggle('has-profile-photo', Boolean(savedAvatar));
+        if (savedAvatar) {
+          avatar.replaceChildren(el('img', { src: savedAvatar, alt: '', width: 28, height: 28 }));
+        } else {
+          avatar.textContent = initial;
+        }
+      }
+    }
+  }
   return user;
 }
 
 const translations = {
-  en: { navLogin: 'Login', navLogout: 'Logout' },
+  en: { navLogin: 'Login', navLogout: 'Logout', navDashboard: 'My Dashboard' },
   km: {
     navHome: 'ទំព័រដើម',
     navBook: 'កក់ឡាន',
@@ -93,6 +148,7 @@ const translations = {
     navContact: 'ទំនាក់ទំនង',
     navLogin: 'ចូលគណនី',
     navLogout: 'ចាកចេញ',
+    navDashboard: 'ផ្ទាំងគ្រប់គ្រងរបស់ខ្ញុំ',
     dashboard: 'ផ្ទាំងគ្រប់គ្រង',
     travelSimple: 'ធ្វើដំណើរអោយសម្រួល',
     journeyStarts: 'ដំណើររបស់អ្នកចាប់ផ្តើមនៅទីនេះ',
@@ -100,7 +156,7 @@ const translations = {
     departureCity: 'ទីក្រុងចេញដំណើរ',
     destinationCity: 'ទីក្រុងគោលដៅ',
     travelDate: 'កាលបរិច្ឆេទធ្វើដំណើរ',
-    searchBuses: 'ស្វែងរកឡាន',
+    getStarted: 'ចាប់ផ្តើម',
     popularKicker: 'ទៅទីណាបន្ទាប់?',
     popularTitle: 'ស្វែងយល់ទិសដៅពេញនិយម',
     popularSub: 'ប្រាំមួយទីកន្លែងពេញនិយមរបស់កម្ពុជា សម្រាប់ការកក់ដ៏សម្រួល',
@@ -160,22 +216,6 @@ const translations = {
     storyBullet1: 'កាលវិភាគ កៅអី និងតម្លៃច្បាស់លាស់',
     storyBullet2: 'លេខកូដកក់ពិសេសសម្រាប់សំបុត្រនីមួយៗ',
     storyBullet3: 'ប្រើបានលើទូរស័ព្ទ ថេប្លេត និងកុំព្យូទ័រ',
-    meetTeam: 'ស្វែងយល់អំពីក្រុមការងាររបស់យើង',
-    teamKicker: 'ក្រុមការងាររបស់យើង',
-    teamTitle: 'ក្រុមការងារដែលផ្តោតលើការធ្វើដំណើរងាយស្រួល',
-    teamSub: 'យើងកំពុងបង្កើតវិធីសាមញ្ញជាងមុនសម្រាប់អ្នកដំណើរ និងក្រុមហ៊ុនឡានក្រុងក្នុងការរៀបចំការធ្វើដំណើរទូទាំងប្រទេសកម្ពុជា។',
-    ceoKicker: 'សារពីនាយកប្រតិបត្តិ',
-    ceoTitle: 'ការធ្វើដំណើរដែលងាយស្រួលរៀបចំ',
-    ceoMessage: 'ក្នុងនាមជានាយកប្រតិបត្តិរបស់ BoSoNa ខ្ញុំជឿថាការរៀបចំដំណើរតាមឡានក្រុងគួរតែមានភាពងាយស្រួល និងអាចទុកចិត្តបាន។ ក្រុមការងាររបស់យើងកំពុងរួមបញ្ចូលផ្លូវ កាលវិភាគ ការជ្រើសរើសកៅអី និងព័ត៌មានសំបុត្រនៅកន្លែងតែមួយ។ យើងនឹងបន្តស្តាប់អ្នកដំណើរ និងដៃគូក្រុមហ៊ុនឡានក្រុង ដើម្បីកែលម្អ BoSoNa។',
-    ceoRole: 'នាយកប្រតិបត្តិ',
-    teamFocusTitle: 'ការងាររួមរបស់យើង',
-    teamFocusSub: 'យើងយកចិត្តទុកដាក់លើគ្រប់ដំណាក់កាល ចាប់ពីការស្វែងរកដំណើរ រហូតដល់ការឡើងជិះឡាន។',
-    travelerFocusTitle: 'បទពិសោធន៍អ្នកដំណើរ',
-    travelerFocusText: 'យើងចង់ធ្វើឱ្យការប្រៀបធៀបផ្លូវ ការជ្រើសរើសកៅអី និងការតាមដានព័ត៌មានការកក់មានភាពងាយស្រួល។',
-    partnerFocusTitle: 'ឧបករណ៍សម្រាប់ក្រុមហ៊ុនឡានក្រុង',
-    partnerFocusText: 'យើងបង្កើតឧបករណ៍ដែលជួយក្រុមហ៊ុនរៀបចំឡាន កាលវិភាគ និងការកក់។',
-    improvementFocusTitle: 'ការកែលម្អជាបន្តបន្ទាប់',
-    improvementFocusText: 'យើងបន្តកែលម្អ BoSoNa ដោយផ្អែកលើតម្រូវការរបស់អ្នកដំណើរ និងដៃគូដឹកជញ្ជូន។',
     contactKicker: 'យើងរួចរាល់ជួយអ្នក',
     contactTitle: 'ទាក់ទងមកយើង',
     contactSub: 'មានសំណួរអំពីការធ្វើដំណើរ? ផ្ញើសារមកយើង',
@@ -205,9 +245,29 @@ const translations = {
 
 export const cityNamesKm = {
   'Phnom Penh': 'ភ្នំពេញ',
+  'Banteay Meanchey': 'បន្ទាយមានជ័យ',
   'Siem Reap': 'សៀមរាប',
   'Battambang': 'បាត់ដំបង',
+  'Kampong Chhnang': 'កំពង់ឆ្នាំង',
+  'Kampong Speu': 'កំពង់ស្ពឺ',
+  'Kampong Thom': 'កំពង់ធំ',
+  'Kandal': 'កណ្តាល',
+  'Kep': 'កែប',
+  'Koh Kong': 'កោះកុង',
+  'Kratie': 'ក្រចេះ',
+  'Mondulkiri': 'មណ្ឌលគិរី',
+  'Oddar Meanchey': 'ឧត្តរមានជ័យ',
+  'Pailin': 'ប៉ៃលិន',
+  'Preah Sihanouk': 'ព្រះសីហនុ',
+  'Preah Vihear': 'ព្រះវិហារ',
+  'Prey Veng': 'ព្រៃវែង',
+  'Pursat': 'ពោធិ៍សាត់',
+  'Ratanakiri': 'រតនគិរី',
   'Sihanoukville': 'ព្រះសីហនុ',
+  'Stung Treng': 'ស្ទឹងត្រែង',
+  'Svay Rieng': 'ស្វាយរៀង',
+  'Takeo': 'តាកែវ',
+  'Tboung Khmum': 'ត្បូងឃ្មុំ',
   'Kampot': 'កំពត',
   'Kampong Cham': 'កំពង់ចាម'
 };
@@ -250,6 +310,8 @@ function setupLanguage() {
       const text = translations[language][node.dataset.i18n];
       node.textContent = text || originalText.get(node);
     });
+    const dashboardLink = $('#dashboardLink');
+    if (dashboardLink) dashboardLink.setAttribute('aria-label', translations[language].navDashboard);
     document.dispatchEvent(new CustomEvent('languagechange', { detail: { language } }));
   };
 
@@ -269,4 +331,26 @@ function setupReveal() {
     }
   }), { threshold: .12 });
   document.querySelectorAll('.reveal:not(.in)').forEach(node => observer.observe(node));
+}
+
+function setupImageMotion() {
+  const markImage = image => {
+    if (image.classList.contains('logo')) return;
+    if (!image.hasAttribute('loading')) image.loading = 'lazy';
+    image.decoding = 'async';
+    image.classList.add('image-fade');
+    const markReady = () => image.classList.add('image-ready');
+    if (image.complete) markReady();
+    else {
+      image.addEventListener('load', markReady, { once: true });
+      image.addEventListener('error', markReady, { once: true });
+    }
+  };
+  document.querySelectorAll('img').forEach(markImage);
+  const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (!(node instanceof Element)) return;
+    if (node.matches('img')) markImage(node);
+    node.querySelectorAll('img').forEach(markImage);
+  })));
+  observer.observe(document.body, { childList: true, subtree: true });
 }

@@ -40,7 +40,7 @@ async function loadUsers() {
     deleteButton.classList.add('admin-table-delete');
     const roleKey = ['customer', 'company', 'admin'].includes(user.role) ? user.role : 'unknown';
 
-    return el('tr', { class: 'admin-searchable-row' },
+    return el('tr', {},
       el('td', { class: 'admin-table-primary' }, el('strong', {}, user.name)),
       el('td', { class: 'admin-user-email' }, user.email),
       el('td', {}, el('span', { class: `admin-role-badge admin-role-${roleKey}` },

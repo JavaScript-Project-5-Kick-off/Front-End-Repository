@@ -50,7 +50,7 @@ async function loadCompanies() {
     });
     deleteButton.classList.add('admin-table-delete');
 
-    return el('tr', { class: 'admin-searchable-row' },
+    return el('tr', {},
       el('td', { class: 'admin-table-primary' }, el('strong', {}, company.name)),
       el('td', {}, company.phone || '—'),
       el('td', {}, company.ownerName || (khmer ? 'មិនទាន់បានកំណត់' : 'Unassigned')),
