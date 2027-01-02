@@ -1,2 +1,2 @@
-// Leave empty for frontend-only sample mode. Set this to the backend URL to enable live features.
-window.BOSONA_CONFIG = { API_BASE: '' };
+// API address: localhost while developing, the same server address when deployed.
+window.BOSONA_CONFIG = { API_BASE: ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:3000' : location.origin };
